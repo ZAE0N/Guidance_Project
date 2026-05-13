@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/drawable/bg_spinner.xml -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 배경 + 테두리 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FAFAFA" />
+            <stroke android:width="1dp" android:color="@color/selector_input_stroke" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+
+    <!-- 드롭다운 화살표 아이콘 (오른쪽) -->
+    <item
+        android:gravity="end|center_vertical"
+        android:right="14dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+
+</layer-list>

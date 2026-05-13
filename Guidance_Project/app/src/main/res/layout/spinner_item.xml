@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/spinner_item.xml  (선택된 항목 표시용) -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:textSize="15sp"
+    android:textColor="#1A1A1A"
+    android:paddingStart="0dp"
+    android:paddingEnd="0dp"
+    android:paddingVertical="0dp"
+    android:ellipsize="end"
+    android:singleLine="true" />
