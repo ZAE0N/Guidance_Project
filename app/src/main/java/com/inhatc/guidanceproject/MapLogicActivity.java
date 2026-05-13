@@ -472,46 +472,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
 
     }
-    private String getFoodCategory(PlaceResponse.Result place) {
-
-        String name = place.name;
-
-        if (name.contains("초밥")
-                || name.contains("스시")
-                || name.contains("라멘")
-                || name.contains("우동")
-                || name.contains("일식")) {
-
-            return "일식";
-        }
-
-        if (name.contains("짜장")
-                || name.contains("짬뽕")
-                || name.contains("마라")
-                || name.contains("양꼬치")
-                || name.contains("중식")) {
-
-            return "중식";
-        }
-
-        if (name.contains("파스타")
-                || name.contains("스테이크")
-                || name.contains("피자")
-                || name.contains("햄버거")
-                || name.contains("양식")) {
-
-            return "양식";
-        }
-
-        if (name.contains("카페")
-                || name.contains("커피")
-                || name.contains("디저트")) {
-
-            return "카페";
-        }
-
-        return "한식";
-    }
 
     private String getFullAddress(double lat, double lng) {
 
