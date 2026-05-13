@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base Application Theme -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@color/bgWhite</item>
+        <item name="android:statusBarColor">@color/bgWhite</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Welcome Title -->
+    <style name="WelcomeTitle">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Welcome Subtitle -->
+    <style name="WelcomeSubtitle">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- Example Item Text -->
+    <style name="ExampleItemText">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/textExampleItem</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- Language Button -->
+    <style name="LangButtonStyle">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/textLangBtn</item>
+        <item name="android:background">@drawable/bg_lang_btn</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- Icon Button -->
+    <style name="IconButtonStyle">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:background">@drawable/bg_icon_btn</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+</resources>
