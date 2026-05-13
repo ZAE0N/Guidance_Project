@@ -34,7 +34,6 @@ import com.naver.maps.map.util.MarkerIcons;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -48,46 +47,67 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
     private static final String TAG = "MapActivity";
     private static final int PERMISSION_REQUEST_CODE = 100;
-    private static final String[] PERMISSIONS = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
-    // Google API KEY
+    private static final String[] PERMISSIONS = {
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+    };
+
     private static final String GOOGLE_API_KEY = "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg";
+
+    // 서울 중심 좌표
+    private static final double SEOUL_LAT = 37.5665;
+    private static final double SEOUL_LNG = 126.9780;
+
+    // 맛집 필터 기준
+    private static final double MIN_RATING = 4.3;
+    private static final int MIN_REVIEWS = 50;
+
+    // 문화재 개별 좌표
+    private static final double[][] CORE_HERITAGE_COORDS = {
+            {37.579617, 126.977041}, // 경복궁
+            {37.579167, 126.991278}, // 창덕궁
+            {37.565617, 126.975417}, // 덕수궁
+            {37.576944, 126.995278}, // 창경궁
+            {37.574444, 126.991944}, // 종묘
+    };
+
+    private static final float CORE_HERITAGE_RADIUS_M = 300f;
+
+    // 문화재 검색 키워드
+    private static final String[] HERITAGE_KEYWORDS = {
+            "서울 경복궁", "서울 창덕궁", "서울 덕수궁",
+            "서울 창경궁", "서울 종묘", "서울 문화재",
+            "서울 유적", "서울 한옥"
+    };
+
+
     private FusedLocationSource locationSource;
     private NaverMap naverMap;
     private boolean isFirstLocation = true;
-    // 맛집 마커
-    private final List<Marker> restaurantMarkers = new ArrayList<>();
-    // 박물관 마커
-    private final List<Marker> museumMarkers = new ArrayList<>();
-    // 문화재 마커
-    private final List<Marker> heritageMarkers = new ArrayList<>();
     private String currentCity = "";
-    // 카드뷰
+
+    private final List<Marker> restaurantMarkers = new ArrayList<>();
+    private final List<Marker> museumMarkers = new ArrayList<>();
+    private final List<Marker> heritageMarkers = new ArrayList<>();
+
     private CardView restaurantCard;
     private TextView tvName;
     private TextView tvCategory;
     private TextView tvAddress;
-    private GooglePlacesApi api;
+
+    private GooglePlacesApi placesApi;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
         super.onCreate(savedInstanceState);
 
         NaverMapSdk.getInstance(this).setClient(new NaverMapSdk.NcpKeyClient("jlssfwuqzz"));
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_maplogic);
-        initView();
+
+        initViews();
         initRetrofit();
-        locationSource = new FusedLocationSource(this, PERMISSION_REQUEST_CODE);
-        FragmentManager fm = getSupportFragmentManager();
-        MapFragment mapFragment = (MapFragment) fm.findFragmentById(R.id.map_fragment);
-
-        if (mapFragment == null) {
-            mapFragment = MapFragment.newInstance();
-            fm.beginTransaction().add(R.id.map_fragment, mapFragment).commit();
-        }
-
-        mapFragment.getMapAsync(this);
+        initMap();
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.maplogic), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -96,399 +116,367 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         });
     }
 
-
-    private void initRetrofit() {
-
-        Retrofit retrofit = new Retrofit.Builder().baseUrl("https://maps.googleapis.com/").addConverterFactory(GsonConverterFactory.create()).build();
-        api = retrofit.create(GooglePlacesApi.class);
-    }
-
-    /**
-     * View 초기화
-     */
-    private void initView() {
-
+    private void initViews() {
         restaurantCard = findViewById(R.id.restaurant_card);
         tvName = findViewById(R.id.tv_name);
         tvCategory = findViewById(R.id.tv_category);
         tvAddress = findViewById(R.id.tv_address);
     }
 
+    private void initRetrofit() {
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("https://maps.googleapis.com/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+        placesApi = retrofit.create(GooglePlacesApi.class);
+    }
+
+    private void initMap() {
+        locationSource = new FusedLocationSource(this, PERMISSION_REQUEST_CODE);
+        FragmentManager fm = getSupportFragmentManager();
+        MapFragment mapFragment = (MapFragment) fm.findFragmentById(R.id.map_fragment);
+        if (mapFragment == null) {
+            mapFragment = MapFragment.newInstance();
+            fm.beginTransaction().add(R.id.map_fragment, mapFragment).commit();
+        }
+        mapFragment.getMapAsync(this);
+    }
+
+
     @Override
     public void onMapReady(@NonNull NaverMap map) {
-
         naverMap = map;
         naverMap.setLocationSource(locationSource);
         naverMap.getUiSettings().setLocationButtonEnabled(true);
         ActivityCompat.requestPermissions(this, PERMISSIONS, PERMISSION_REQUEST_CODE);
 
-        // 지도 클릭 시 카드 숨김
-        naverMap.setOnMapClickListener((point, latLng) -> restaurantCard.setVisibility(View.GONE));
-        // 현재 위치
-        naverMap.addOnLocationChangeListener(location -> {
+        naverMap.setOnMapClickListener((point, latLng) ->
+                restaurantCard.setVisibility(View.GONE));
 
-            if (!isFirstLocation)
-                return;
+        naverMap.addOnLocationChangeListener(location -> {
+            if (!isFirstLocation) return;
             isFirstLocation = false;
 
             double lat = location.getLatitude();
             double lng = location.getLongitude();
-            getCurrentCity(lat, lng);
-            LatLng current = new LatLng(lat, lng);
-            naverMap.moveCamera(CameraUpdate.scrollTo(current));
+
+            currentCity = resolveCity(lat, lng);
+            naverMap.moveCamera(CameraUpdate.scrollTo(new LatLng(lat, lng)));
             Log.d(TAG, "현재 위치: " + lat + ", " + lng);
 
-            // 맛집
             fetchNearbyRestaurants(lat, lng);
-            // 서울 박물관
             fetchMuseumsInSeoul();
-            // 서울 문화재
             fetchHeritageInSeoul();
         });
     }
 
-    /**
-     * 현재 시/도
-     */
-    private void getCurrentCity(double lat, double lng) {
-
+    private String resolveCity(double lat, double lng) {
         try {
             Geocoder geocoder = new Geocoder(this, Locale.KOREAN);
             List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
             if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                currentCity = address.getAdminArea();
-                Log.d(TAG, "현재 시/도: " + currentCity);
+                String city = addresses.get(0).getAdminArea();
+                Log.d(TAG, "현재 시/도: " + city);
+                return city != null ? city : "";
             }
-
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "도시명 변환 실패", e);
+        }
+        return "";
+    }
+
+    /** 현재 위치 근처 맛집 검색 */
+    private void fetchNearbyRestaurants(double lat, double lng) {
+        String location = lat + "," + lng;
+        placesApi.getNearbyPlaces(location, 1000, "restaurant", "맛집", GOOGLE_API_KEY, "ko")
+                .enqueue(new Callback<PlaceResponse>() {
+                    @Override
+                    public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
+                        if (!isValidResponse(response)) return;
+                        List<PlaceResponse.Result> places = response.body().results;
+                        if (places == null) return;
+
+                        Collections.sort(places, (a, b) ->
+                                Double.compare(calculateScore(b), calculateScore(a)));
+
+                        drawRestaurantMarkers(places);
+                    }
+
+                    @Override
+                    public void onFailure(Call<PlaceResponse> call, Throwable t) {
+                        Log.e(TAG, "맛집 검색 실패: " + t.getMessage());
+                    }
+                });
+    }
+
+    /** 서울 박물관 검색 */
+    private void fetchMuseumsInSeoul() {
+        String seoul = SEOUL_LAT + "," + SEOUL_LNG;
+        placesApi.getNearbyPlaces(seoul, 40000, "museum", "서울 박물관", GOOGLE_API_KEY, "ko")
+                .enqueue(new Callback<PlaceResponse>() {
+                    @Override
+                    public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
+                        if (!isValidResponse(response)) return;
+                        drawMuseumMarkers(response.body().results);
+                    }
+
+                    @Override
+                    public void onFailure(Call<PlaceResponse> call, Throwable t) {
+                        Log.e(TAG, "박물관 검색 실패: " + t.getMessage());
+                    }
+                });
+    }
+
+    /** 서울 문화재 검색  */
+    private void fetchHeritageInSeoul() {
+        for (String keyword : HERITAGE_KEYWORDS) {
+            searchHeritage(keyword);
         }
     }
 
-    /**
-     * 맛집 검색
-     */
-    private void fetchNearbyRestaurants(double lat, double lng) {
-
-        String location = lat + "," + lng;
-        api.getNearbyPlaces(location, 1000, "restaurant", "맛집", GOOGLE_API_KEY, "ko").enqueue(new Callback<PlaceResponse>() {
-
-            @Override
-            public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
-
-                if (!response.isSuccessful() || response.body() == null)
-                    return;
-
-                List<PlaceResponse.Result> places = response.body().results;
-                if (places == null)
-                    return;
-                Collections.sort(places, new Comparator<PlaceResponse.Result>() {
+    private void searchHeritage(String keyword) {
+        String seoul = SEOUL_LAT + "," + SEOUL_LNG;
+        placesApi.getNearbyPlaces(seoul, 40000, "tourist_attraction", keyword, GOOGLE_API_KEY, "ko")
+                .enqueue(new Callback<PlaceResponse>() {
+                    @Override
+                    public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
+                        if (!isValidResponse(response)) return;
+                        drawHeritageMarkers(response.body().results);
+                    }
 
                     @Override
-                    public int compare(PlaceResponse.Result a, PlaceResponse.Result b) {
-
-                        double scoreA = calculateScore(a);
-                        double scoreB = calculateScore(b);
-                        return Double.compare(scoreB, scoreA);
+                    public void onFailure(Call<PlaceResponse> call, Throwable t) {
+                        Log.e(TAG, "문화재 검색 실패 [" + keyword + "]: " + t.getMessage());
                     }
                 });
-
-                drawRestaurantMarkers(places);
-            }
-
-            @Override
-            public void onFailure(Call<PlaceResponse> call, Throwable t) {
-
-                Log.e(TAG, "맛집 검색 실패: " + t.getMessage());
-            }
-        });
     }
 
-    /**
-     * 서울 박물관
-     */
-    private void fetchMuseumsInSeoul() {
 
-        String seoul = "37.5665,126.9780";
-
-        api.getNearbyPlaces(seoul, 40000, "museum", "서울 박물관", GOOGLE_API_KEY, "ko").enqueue(new Callback<PlaceResponse>() {
-
-            @Override
-            public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
-
-                if (!response.isSuccessful() || response.body() == null)
-                    return;
-                drawMuseumMarkers(response.body().results);
-            }
-
-            @Override
-            public void onFailure(Call<PlaceResponse> call, Throwable t) {
-                Log.e(TAG, "박물관 검색 실패");
-            }
-        });
-    }
-
-    /**
-     * 서울 문화재 검색
-     */
-    private void fetchHeritageInSeoul() {
-
-        searchHeritage("서울 경복궁");
-        searchHeritage("서울 창덕궁");
-        searchHeritage("서울 덕수궁");
-        searchHeritage("서울 창경궁");
-        searchHeritage("서울 종묘");
-        searchHeritage("서울 문화재");
-        searchHeritage("서울 유적");
-        searchHeritage("서울 한옥");
-    }
-
-    /**
-     * 문화재 검색
-     */
-    private void searchHeritage(String keyword) {
-
-        String seoul = "37.5665,126.9780";
-
-        api.getNearbyPlaces(seoul, 40000, "tourist_attraction", keyword, GOOGLE_API_KEY, "ko").enqueue(new Callback<PlaceResponse>() {
-
-            @Override
-            public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
-
-                if (!response.isSuccessful() || response.body() == null)
-                    return;
-                drawHeritageMarkers(response.body().results);
-            }
-
-            @Override
-            public void onFailure(Call<PlaceResponse> call, Throwable t) {
-                Log.e(TAG, "문화재 검색 실패");
-            }
-        });
-    }
-
-    /**
-     * 점수 계산
-     */
-    private double calculateScore(PlaceResponse.Result place) {
-
-        double rating = place.rating;
-        int reviews = place.user_ratings_total;
-        return rating * 20 + Math.log(reviews + 1) * 10;
-    }
-
-    /**
-     * 맛집 마커
-     */
+    /** 맛집 마커 */
     private void drawRestaurantMarkers(List<PlaceResponse.Result> places) {
+        clearMarkers(restaurantMarkers);
 
-        clearRestaurantMarkers();
         for (PlaceResponse.Result place : places) {
-
-            // 맛집 필터
-            if (place.rating < 4.3)
-                continue;
-
-            if (place.user_ratings_total < 50)
-                continue;
+            if (place.rating < MIN_RATING) continue;
+            if (place.user_ratings_total < MIN_REVIEWS) continue;
 
             double lat = place.geometry.location.lat;
             double lng = place.geometry.location.lng;
 
-            Marker marker = new Marker();
-            marker.setPosition(new LatLng(lat, lng));
-            marker.setCaptionText(place.name + " ⭐" + place.rating);
-            marker.setMap(naverMap);
+            Marker marker = createMarker(lat, lng, place.name + " ⭐" + place.rating, null);
             restaurantMarkers.add(marker);
 
-            marker.setOnClickListener(new Overlay.OnClickListener() {
-
-                @Override
-                public boolean onClick(@NonNull Overlay overlay) {
-
-                    tvName.setText(place.name);
-                    tvCategory.setText("⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total);
-
-                    String fullAddress;
-
-                    if (place.formatted_address != null && !place.formatted_address.isEmpty()) {
-                        fullAddress = place.formatted_address;
-
-                    } else {
-
-                        if (currentCity != null && !currentCity.isEmpty()) {
-                            fullAddress = currentCity + " " + place.vicinity;
-
-                        } else {
-                            fullAddress = place.vicinity;
-                        }
-                    }
-
-                    tvAddress.setText(fullAddress);
-                    restaurantCard.setVisibility(View.VISIBLE);
-                    return true;
-                }
+            marker.setOnClickListener(overlay -> {
+                showInfoCard(
+                        place.name,
+                        "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
+                        resolveRestaurantAddress(place)
+                );
+                return true;
             });
         }
 
         moveCameraToRestaurantBounds();
     }
 
-    /**
-     * 박물관 마커
-     */
+    /** 박물관 마커 */
     private void drawMuseumMarkers(List<PlaceResponse.Result> places) {
-
-        if (places == null)
-            return;
+        if (places == null) return;
 
         for (PlaceResponse.Result place : places) {
+            if (!isSeoulPlace(place)) continue;
 
             double lat = place.geometry.location.lat;
             double lng = place.geometry.location.lng;
 
-            Marker marker = new Marker();
-            marker.setPosition(new LatLng(lat, lng));
-            marker.setCaptionText("박물관 : " + place.name);
-            marker.setIcon(MarkerIcons.RED);
-            marker.setWidth(80);
-            marker.setHeight(100);
-            marker.setMap(naverMap);
+            Marker marker = createMarker(lat, lng, "박물관 : " + place.name, MarkerIcons.RED);
             museumMarkers.add(marker);
 
             marker.setOnClickListener(overlay -> {
-
-                tvName.setText(place.name);
-                tvCategory.setText("⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total);
-                String address = getFullAddress(place.geometry.location.lat, place.geometry.location.lng);
-                tvAddress.setText(address);
-                restaurantCard.setVisibility(View.VISIBLE);
+                showInfoCard(
+                        place.name,
+                        "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
+                        resolveAddress(lat, lng)
+                );
                 return true;
             });
         }
     }
 
-    /**
-     * 문화재 마커
-     */
+    /** 문화재 마커 */
     private void drawHeritageMarkers(List<PlaceResponse.Result> places) {
-
-        if (places == null)
-            return;
+        if (places == null) return;
 
         for (PlaceResponse.Result place : places) {
+            if (place == null || place.geometry == null) continue;
+
             double lat = place.geometry.location.lat;
             double lng = place.geometry.location.lng;
+            String name = place.name != null ? place.name.toLowerCase() : "";
 
-            Marker marker = new Marker();
-            marker.setPosition(new LatLng(lat, lng));
-            marker.setCaptionText("문화재 : " + place.name);
-            marker.setIcon(MarkerIcons.BLUE);
-            marker.setWidth(80);
-            marker.setHeight(100);
-            marker.setMap(naverMap);
+            if (!isSeoulPlace(place)) continue;
+            if (isTransportation(name)) continue;
+            if_isOutdoorArea: if (isOutdoorArea(name)) continue;
+            if (isAuxiliaryFacility(name)) continue;
+            boolean isCoreHeritage = isCoreHeritage(name);
+            boolean isMuseum = isMuseum(name);
+            if (!isCoreHeritage && !isMuseum) continue;
+            if (isCoreHeritage && !isNearAnyCoreHeritage(lat, lng)) continue;
+
+            String caption = (isMuseum ? "박물관" : "문화재") + " : " + place.name;
+            Marker marker = createMarker(lat, lng, caption, isMuseum ? MarkerIcons.RED : MarkerIcons.BLUE);
             heritageMarkers.add(marker);
 
             marker.setOnClickListener(overlay -> {
-
-                tvName.setText(place.name);
-                tvCategory.setText("⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total);
-                String address = getFullAddress(place.geometry.location.lat, place.geometry.location.lng);
-                tvAddress.setText(address);
-                restaurantCard.setVisibility(View.VISIBLE);
-
+                showInfoCard(
+                        place.name,
+                        "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
+                        resolveAddress(lat, lng)
+                );
                 return true;
             });
         }
     }
 
-    /**
-     * 카메라 이동
-     */
-    private void moveCameraToRestaurantBounds() {
+    private boolean isTransportation(String name) {
+        return name.contains("역") || name.contains("station") ||
+                name.contains("지하철") || name.contains("metro") ||
+                name.contains("터미널");
+    }
 
-        if (restaurantMarkers.isEmpty())
-            return;
+    private boolean isOutdoorArea(String name) {
+        return name.contains("공원") || name.contains("광장") ||
+                name.contains("거리") || name.contains("길") ||
+                name.contains("마을") || name.contains("서촌") ||
+                name.contains("한옥마을");
+    }
+
+    private boolean isAuxiliaryFacility(String name) {
+        return name.contains("매표소") || name.contains("티켓") || name.contains("ticket") ||
+                name.contains("안내소") || name.contains("visitor") || name.contains("information") ||
+                name.contains("센터") || name.contains("hall") || name.contains("갤러리") ||
+                name.contains("미술관") || name.contains("전시") || name.contains("art") ||
+                name.contains("아트") || name.contains("예술");
+    }
+
+    private boolean isCoreHeritage(String name) {
+        return name.equals("경복궁") || name.equals("창덕궁") || name.equals("덕수궁") ||
+                name.equals("창경궁") || name.equals("종묘") ||
+                name.contains("한양도성") || name.contains("흥인지문");
+    }
+
+    private boolean isMuseum(String name) {
+        return name.contains("박물관") || name.contains("museum");
+    }
+
+    private boolean isSeoulPlace(PlaceResponse.Result place) {
+        String address = resolveAddress(
+                place.geometry.location.lat,
+                place.geometry.location.lng
+        );
+        return address != null &&
+                (address.contains("서울특별시") || address.contains("서울") || address.contains("Seoul"));
+    }
+
+    private boolean isNearAnyCoreHeritage(double lat, double lng) {
+        for (double[] coord : CORE_HERITAGE_COORDS) {
+            if (isWithinDistance(lat, lng, coord[0], coord[1], CORE_HERITAGE_RADIUS_M)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isWithinDistance(double lat, double lng, double centerLat, double centerLng, float maxMeter) {
+        float[] results = new float[1];
+        android.location.Location.distanceBetween(lat, lng, centerLat, centerLng, results);
+        return results[0] <= maxMeter;
+    }
+
+
+    private double calculateScore(PlaceResponse.Result place) {
+        return place.rating * 20 + Math.log(place.user_ratings_total + 1) * 10;
+    }
+
+
+    /** 정보 카드 표시 */
+    private void showInfoCard(String name, String category, String address) {
+        tvName.setText(name);
+        tvCategory.setText(category);
+        tvAddress.setText(address);
+        restaurantCard.setVisibility(View.VISIBLE);
+    }
+
+    /** 마커 생성 공통 메서드 */
+    private Marker createMarker(double lat, double lng, String caption, Object icon) {
+        Marker marker = new Marker();
+        marker.setPosition(new LatLng(lat, lng));
+        marker.setCaptionText(caption);
+        if (icon != null) {
+            marker.setIcon((com.naver.maps.map.overlay.OverlayImage) icon);
+            marker.setWidth(80);
+            marker.setHeight(100);
+        }
+        marker.setMap(naverMap);
+        return marker;
+    }
+
+    private String resolveRestaurantAddress(PlaceResponse.Result place) {
+        if (place.formatted_address != null && !place.formatted_address.isEmpty()) {
+            return place.formatted_address;
+        }
+        if (currentCity != null && !currentCity.isEmpty()) {
+            return currentCity + " " + place.vicinity;
+        }
+        return place.vicinity;
+    }
+
+    private void moveCameraToRestaurantBounds() {
+        if (restaurantMarkers.isEmpty()) return;
 
         LatLngBounds.Builder builder = new LatLngBounds.Builder();
         builder.include(naverMap.getLocationOverlay().getPosition());
-
         for (Marker marker : restaurantMarkers) {
             builder.include(marker.getPosition());
         }
-
-        LatLngBounds bounds = builder.build();
-        CameraUpdate cameraUpdate = CameraUpdate.fitBounds(bounds, 150);
-        naverMap.moveCamera(cameraUpdate);
+        naverMap.moveCamera(CameraUpdate.fitBounds(builder.build(), 150));
     }
 
-    /**
-     * 맛집 마커 제거
-     */
-    private void clearRestaurantMarkers() {
-
-        for (Marker marker : restaurantMarkers) {
+    /** 마커 전체 제거 */
+    private void clearMarkers(List<Marker> markers) {
+        for (Marker marker : markers) {
             marker.setMap(null);
         }
-        restaurantMarkers.clear();
+        markers.clear();
     }
 
-    /**
-     * 박물관 마커 제거
-     */
-    private void clearMuseumMarkers() {
-
-        for (Marker marker : museumMarkers) {
-            marker.setMap(null);
-        }
-        museumMarkers.clear();
-    }
-
-    /**
-     * 문화재 마커 제거
-     */
-    private void clearHeritageMarkers() {
-
-        for (Marker marker : heritageMarkers) {
-            marker.setMap(null);
-        }
-        heritageMarkers.clear();
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-
-        if (locationSource.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
-            if (!locationSource.isActivated()) {
-                naverMap.setLocationTrackingMode(LocationTrackingMode.None);
-
-            } else {
-                naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
-            }
-        }
-
-
-    }
-
-    private String getFullAddress(double lat, double lng) {
-
+    private String resolveAddress(double lat, double lng) {
         try {
             Geocoder geocoder = new Geocoder(this, Locale.KOREAN);
             List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
             if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                String fullAddress = address.getAddressLine(0);
-                fullAddress = fullAddress.replace("대한민국 ", "");
-                return fullAddress;
+                String full = addresses.get(0).getAddressLine(0);
+                return full.replace("대한민국 ", "");
             }
-
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "주소 변환 실패", e);
         }
-
         return "주소 정보 없음";
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (locationSource.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
+            naverMap.setLocationTrackingMode(
+                    locationSource.isActivated()
+                            ? LocationTrackingMode.Follow
+                            : LocationTrackingMode.None
+            );
+        }
+    }
+
+    private boolean isValidResponse(Response<PlaceResponse> response) {
+        return response.isSuccessful() && response.body() != null;
     }
 }
