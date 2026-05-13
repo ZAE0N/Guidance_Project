@@ -53,16 +53,6 @@
                 android:textColor="#333333" />
 
 
-            <Button
-                android:id="@+id/btn_link"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:backgroundTint="#03C75A"
-                android:text="네이버 지도에서 자세히 보기"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
-
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
