@@ -74,7 +74,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     private static final String[] HERITAGE_KEYWORDS = {
             "서울 경복궁", "서울 창덕궁", "서울 덕수궁",
             "서울 창경궁", "서울 종묘", "서울 문화재",
-            "서울 유적",   "서울 한옥"
+            "서울 박물관", "전쟁기념관"
     };
 
     private FusedLocationSource locationSource;
@@ -310,34 +310,42 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         for (PlaceResponse.Result place : places) {
             if (place == null || place.geometry == null) continue;
 
-            double lat  = place.geometry.location.lat;
-            double lng  = place.geometry.location.lng;
+            double lat = place.geometry.location.lat;
+            double lng = place.geometry.location.lng;
             String name = place.name != null ? place.name.toLowerCase() : "";
 
-            // 서울 외 제거
+            // 1. 기본 필터링 (서울 지역 외, 교통 시설, 부속 시설 등 제거)
             if (!isSeoulPlace(place)) continue;
-
-            // 교통 시설 제거
             if (isTransportation(name)) continue;
-
-            // 공원·광장·마을 제거
             if (isOutdoorArea(name)) continue;
-
-            // 부속시설 제거
             if (isAuxiliaryFacility(name)) continue;
 
+            // 2. 카테고리 판별
             boolean isCoreHeritage = isCoreHeritage(name);
-            boolean isMuseum       = isMuseum(name);
+            boolean isMuseum = isMuseum(name);
+            boolean isWarMemorial = name.contains("전쟁기념관") || name.contains("war memorial");
 
-            // 문화재·박물관 아니면 제거
-            if (!isCoreHeritage && !isMuseum) continue;
+            // 3. 유효한 대상인지 확인
+            if (!isCoreHeritage && !isMuseum && !isWarMemorial) continue;
 
-            // 핵심 문화재도 각 궁궐 개별 좌표 기준 300m 거리 필터
+            // 4. 핵심 문화재(궁궐 등)인 경우에만 특정 좌표 근처인지 확인
             if (isCoreHeritage && !isNearAnyCoreHeritage(lat, lng)) continue;
 
-            String caption = (isMuseum ? "박물관" : "문화재") + " : " + place.name;
-            Marker marker  = createMarker(lat, lng, caption, isMuseum ? MarkerIcons.RED : MarkerIcons.BLUE);
-            heritageMarkers.add(marker);
+            // 5. 마커 정보 설정
+            String caption;
+            Object markerIcon;
+
+            if (isMuseum || isWarMemorial) {
+                caption = "박물관/기념관 : " + place.name;
+                markerIcon = MarkerIcons.RED; // 박물관 계열은 빨간색
+            } else {
+                caption = "문화재 : " + place.name;
+                markerIcon = MarkerIcons.BLUE; // 일반 문화재는 파란색
+            }
+
+            // 6. 마커 생성 및 리스트 추가
+            Marker marker = createMarker(lat, lng, caption, markerIcon);
+            heritageMarkers.add(marker); // 리스트에 추가해야 지도에서 관리 가능
 
             marker.setOnClickListener(overlay -> {
                 showInfoCard(
@@ -371,19 +379,18 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 name.contains("아트")   || name.contains("예술");
     }
 
-    /** 핵심 문화재 whitelist (경복궁·창덕궁·덕수궁·창경궁·종묘·한양도성·흥인지문) */
+    /** 핵심 문화재 whitelist (경복궁·창덕궁·덕수궁·창경궁·종묘) */
     private boolean isCoreHeritage(String name) {
         return name.equals("경복궁")  || name.equals("창덕궁") ||
                 name.equals("덕수궁")  || name.equals("창경궁") ||
-                name.equals("종묘")    || name.contains("한양도성") ||
-                name.contains("흥인지문");
+                name.equals("종묘");
     }
 
     private boolean isMuseum(String name) {
-        if (name.contains("미술관") || name.contains("art museum") || name.contains("art gallery")) return false;
-        return name.contains("박물관") || name.contains("museum");
+        if (name.contains("미술관") || name.contains("art museum") || name.contains("art gallery"))
+            return false;
+        return name.contains("박물관") || name.contains("museum") || name.contains("기념관") || name.contains("memorial");
     }
-
     private boolean isSeoulPlace(PlaceResponse.Result place) {
         String address = resolveAddress(
                 place.geometry.location.lat,
