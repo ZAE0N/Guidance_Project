@@ -11,7 +11,8 @@ public interface GooglePlacesApi {
             @Query("location") String location,
             @Query("radius") int radius,
             @Query("type") String type,
-            @Query("key") String apiKey,
+            @Query("keyword") String keyword,
+            @Query("key") String key,
             @Query("language") String language
     );
 }

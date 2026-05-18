@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">Guidance_Project</string>
+    <!--  Header  -->
+    <string name="lang_button_label">Language</string>
+    <!--  Language options  -->
+    <string-array name="language_options">
+        <item>한국어</item>
+        <item>English</item>
+        <item>中文</item>
+        <item>日本語</item>
+        <item>Русский</item>
+    </string-array>
+    <!--  Welcome  -->
+    <string name="welcome_title">반가워요! 무엇을 도와줄까요?</string>
+    <string name="welcome_subtitle">사진을 올리거나 궁금한 장소를 물어보세요.</string>
+    <!--  Example items  -->
+    <string name="example_1">근처 맛집 추천해줘</string>
+    <string name="example_2">이 사진 장소가 어디야?</string>
+    <string name="example_3">굿즈샵이나 소품샵 찾아줘</string>
+    <!--  Input  -->
+    <string name="input_hint">메시지를 입력하세요...</string>
+    <!--  Buttons  -->
+    <string name="btn_image_upload">Image Upload</string>
+    <string name="btn_send">Send</string>
+    <string name="btn_voice">Voice Input</string>
+    <string name="btn_language">Select Language</string>
+    <!--  Navigation fragments  -->
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="lorem_ipsum"> Lorem ipsum dolor sit amet. </string>
+    <string name="action_settings">Settings</string>
+    <string name="first_fragment_label"> First Fragment </string>
+    <string name="second_fragment_label"> Second Fragment </string>
+</resources>
