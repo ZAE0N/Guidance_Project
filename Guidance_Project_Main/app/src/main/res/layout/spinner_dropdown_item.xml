@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/spinner_dropdown_item.xml  (드롭다운 각 항목) -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="14dp"
+    android:textSize="15sp"
+    android:textColor="#1A1A1A"
+    android:background="?attr/selectableItemBackground" />
