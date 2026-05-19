@@ -2,4 +2,36 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="colorPrimary">#007aff</color>
+    <color name="colorBackground">#ffffff</color>
+    <color name="colorInputBackground">#fafafa</color>
+    <color name="colorInputBorder">#e1e1e1</color>
+    <color name="colorTextPrimary">#1a1a1a</color>
+    <color name="colorTextSecondary">#999999</color>
+    <color name="colorGoogleBtn">#f2f2f2</color>
+    <!--  Primary Colors  -->
+    <color name="colorPrimaryDark">#0056CC</color>
+    <color name="colorAccent">#007AFF</color>
+    <!--  Background Colors  -->
+    <color name="bgPage">#F5F5F5</color>
+    <color name="bgWhite">#FFFFFF</color>
+    <color name="bgChatBar">#F0F2F5</color>
+    <color name="bgExampleItem">#F9F9F9</color>
+    <color name="bgExampleItemHover">#F0F7FF</color>
+    <color name="bgLangBtn">#F8F9FA</color>
+    <!--  Text Colors  -->
+    <color name="textPrimary">#333333</color>
+    <color name="textSecondary">#888888</color>
+    <color name="textHint">#AAAAAA</color>
+    <color name="textIconBtn">#5F6368</color>
+    <color name="textLangBtn">#555555</color>
+    <color name="textExampleItem">#444444</color>
+    <!--  Border Colors  -->
+    <color name="borderLight">#EEEEEE</color>
+    <color name="borderBlue">#007AFF</color>
+    <!--  Icon Colors  -->
+    <color name="iconBlue">#007AFF</color>
+    <!--  Shadow / Overlay  -->
+    <color name="shadowColor">#1A000000</color>
+    <color name="rippleColor">#0D000000</color>
 </resources>
