@@ -190,7 +190,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     private void applyFilter(PlaceResponse.Result place, String type) {
         if (place == null || place.geometry == null) return;
 
-        String name = place.name.toLowerCase();
+        String name = place.name == null ? "" : place.name.toLowerCase();
         double lat = place.geometry.location.lat;
         double lng = place.geometry.location.lng;
 
@@ -222,15 +222,16 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         }
 
         if (type.equals("heritage")) {
-            boolean valid = name.contains("경복궁")
-                    || name.contains("창덕궁")
-                    || name.contains("덕수궁")
-                    || name.contains("창경궁")
-                    || name.contains("경희궁");
 
-            if (!valid) return;
+            if(!isSeoul(lat,lng))
+                return;
 
-            addMarker(lat, lng, place.name, "궁궐", MarkerIcons.BLUE);
+            boolean valid = name.contains("경복궁") || name.contains("창덕궁") || name.contains("덕수궁") || name.contains("창경궁") || name.contains("경희궁");
+            if(!valid)
+                return;
+
+            addMarker(lat,
+                    lng, place.name, "궁궐", MarkerIcons.BLUE);
         }
     }
 
@@ -250,7 +251,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         });
 
         markers.add(marker);
-        markerNames.add(title.toLowerCase());
+        markerNames.add(title == null ? "" : title.toLowerCase());
     }
 
     private String getAddress(double lat, double lng) {
@@ -276,7 +277,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     private boolean isSeoul(double lat, double lng) {
         float[] result = new float[1];
         android.location.Location.distanceBetween(lat, lng, SEOUL_LAT, SEOUL_LNG, result);
-        return result[0] <= 40000;
+        return result[0] <= 35000;
     }
 
     private void clearMarkers() {
