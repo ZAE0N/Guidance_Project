@@ -292,14 +292,18 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             Marker marker = createMarker(lat, lng, "박물관 : " + place.name, MarkerIcons.RED);
             museumMarkers.add(marker);
 
+
             marker.setOnClickListener(overlay -> {
-                showInfoCard(
-                        place.name,
-                        "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
-                        "위치: " + lat + ", " + lng // 초기 주소창은 좌표나 단순 정보로 대체하고 누를 때 변환 가능
-                );
+                resolveAddressAsync(lat, lng, fullAddress -> {
+                    showInfoCard(
+                            place.name,
+                            "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
+                            fullAddress
+                    );
+                });
                 return true;
             });
+
         }
     }
 
