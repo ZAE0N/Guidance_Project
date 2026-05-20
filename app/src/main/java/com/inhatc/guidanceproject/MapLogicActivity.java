@@ -1,6 +1,7 @@
 package com.inhatc.guidanceproject;
 
 import android.Manifest;
+import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
 import android.os.Bundle;
@@ -117,6 +118,11 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         tvName         = findViewById(R.id.tv_name);
         tvCategory     = findViewById(R.id.tv_category);
         tvAddress      = findViewById(R.id.tv_address);
+
+        findViewById(R.id.btn_open_chat).setOnClickListener(v -> {
+            Intent intent = new Intent(this, ChattingActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void initRetrofit() {
