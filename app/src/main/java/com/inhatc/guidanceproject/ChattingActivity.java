@@ -41,7 +41,7 @@ public class ChattingActivity extends AppCompatActivity {
 
     private void initRetrofit() {
         Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("http://192.168.45.109:5000/") // 파이썬 서버 IP
+                .baseUrl("http://10.0.2.2:5000/") // 파이썬 서버 IP
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
 
