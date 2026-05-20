@@ -183,13 +183,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     }
     private void searchPlace(String name, String type) {
         GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
-        api.getNearbyPlaces(
-                currentLat + "," + currentLng,
-                50000,
-                "",
-                name,
-                API_KEY,
-                "ko"
+        api.getNearbyPlaces(currentLat + "," + currentLng, 50000, "", name, API_KEY, "ko"
         ).enqueue(new Callback<PlaceResponse>() {
             @Override
             public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
@@ -211,7 +205,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     }
 
     private void applyFilter(PlaceResponse.Result place, String type) {
-        if (place == null || place.geometry == null) return;
+        if (place == null || place.geometry == null)
+            return;
 
         String name = place.name == null ? "" : place.name.toLowerCase();
         double lat = place.geometry.location.lat;
