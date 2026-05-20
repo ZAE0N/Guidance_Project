@@ -145,6 +145,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         naverMap.getUiSettings().setLocationButtonEnabled(true);
         ActivityCompat.requestPermissions(this, PERMISSIONS, PERMISSION_REQUEST_CODE);
 
+        naverMap.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, true);
+
         // 지도 클릭 시 카드 숨김
         naverMap.setOnMapClickListener((point, latLng) ->
                 restaurantCard.setVisibility(View.GONE));
@@ -155,8 +157,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
             double lat = location.getLatitude();
             double lng = location.getLongitude();
-
-            currentCity = resolveCity(lat, lng);
+            resolveCityAsync(lat, lng);
             naverMap.moveCamera(CameraUpdate.scrollTo(new LatLng(lat, lng)));
             Log.d(TAG, "현재 위치: " + lat + ", " + lng);
 
@@ -165,20 +166,22 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             fetchHeritageInSeoul();
         });
     }
-
-    private String resolveCity(double lat, double lng) {
-        try {
-            Geocoder geocoder = new Geocoder(this, Locale.KOREAN);
-            List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                String city = addresses.get(0).getAdminArea();
-                Log.d(TAG, "현재 시/도: " + city);
-                return city != null ? city : "";
+    private void resolveCityAsync(double lat, double lng) {
+        new Thread(() -> {
+            try {
+                Geocoder geocoder = new Geocoder(this, Locale.KOREAN);
+                List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    final String city = addresses.get(0).getAdminArea();
+                    runOnUiThread(() -> {
+                        currentCity = city != null ? city : "";
+                        Log.d(TAG, "현재 시/도: " + currentCity);
+                    });
+                }
+            } catch (IOException e) {
+                Log.e(TAG, "도시명 변환 실패", e);
             }
-        } catch (IOException e) {
-            Log.e(TAG, "도시명 변환 실패", e);
-        }
-        return "";
+        }).start();
     }
 
 
@@ -277,7 +280,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         if (places == null) return;
 
         for (PlaceResponse.Result place : places) {
-            if (!isSeoulPlace(place)) continue;
 
             String name = place.name != null ? place.name.toLowerCase() : "";
 
@@ -294,7 +296,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 showInfoCard(
                         place.name,
                         "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
-                        resolveAddress(lat, lng)
+                        "위치: " + lat + ", " + lng // 초기 주소창은 좌표나 단순 정보로 대체하고 누를 때 변환 가능
                 );
                 return true;
             });
@@ -314,45 +316,45 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             double lng = place.geometry.location.lng;
             String name = place.name != null ? place.name.toLowerCase() : "";
 
-            // 1. 기본 필터링 (서울 지역 외, 교통 시설, 부속 시설 등 제거)
-            if (!isSeoulPlace(place)) continue;
             if (isTransportation(name)) continue;
             if (isOutdoorArea(name)) continue;
             if (isAuxiliaryFacility(name)) continue;
 
-            // 2. 카테고리 판별
+            // 카테고리 판별
             boolean isCoreHeritage = isCoreHeritage(name);
             boolean isMuseum = isMuseum(name);
             boolean isWarMemorial = name.contains("전쟁기념관") || name.contains("war memorial");
 
-            // 3. 유효한 대상인지 확인
+            // 유효한 대상인지 확인
             if (!isCoreHeritage && !isMuseum && !isWarMemorial) continue;
 
-            // 4. 핵심 문화재(궁궐 등)인 경우에만 특정 좌표 근처인지 확인
+            // 핵심 문화재(궁궐 등)인 경우에만 특정 좌표 근처인지 확인
             if (isCoreHeritage && !isNearAnyCoreHeritage(lat, lng)) continue;
 
-            // 5. 마커 정보 설정
+            // 마커 정보 설정
             String caption;
             Object markerIcon;
 
             if (isMuseum || isWarMemorial) {
                 caption = "박물관/기념관 : " + place.name;
-                markerIcon = MarkerIcons.RED; // 박물관 계열은 빨간색
+                markerIcon = MarkerIcons.RED;
             } else {
                 caption = "문화재 : " + place.name;
-                markerIcon = MarkerIcons.BLUE; // 일반 문화재는 파란색
+                markerIcon = MarkerIcons.BLUE;
             }
 
-            // 6. 마커 생성 및 리스트 추가
+            // 마커 생성 및 리스트 추가
             Marker marker = createMarker(lat, lng, caption, markerIcon);
-            heritageMarkers.add(marker); // 리스트에 추가해야 지도에서 관리 가능
+            heritageMarkers.add(marker);
 
             marker.setOnClickListener(overlay -> {
-                showInfoCard(
-                        place.name,
-                        "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
-                        resolveAddress(lat, lng)
-                );
+                resolveAddressAsync(lat, lng, fullAddress -> {
+                    showInfoCard(
+                            place.name,
+                            "⭐ " + place.rating + " / 리뷰 " + place.user_ratings_total,
+                            fullAddress
+                    );
+                });
                 return true;
             });
         }
@@ -379,7 +381,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 name.contains("아트")   || name.contains("예술");
     }
 
-    /** 핵심 문화재 whitelist (경복궁·창덕궁·덕수궁·창경궁·종묘) */
     private boolean isCoreHeritage(String name) {
         return name.equals("경복궁")  || name.equals("창덕궁") ||
                 name.equals("덕수궁")  || name.equals("창경궁") ||
@@ -390,14 +391,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         if (name.contains("미술관") || name.contains("art museum") || name.contains("art gallery"))
             return false;
         return name.contains("박물관") || name.contains("museum") || name.contains("기념관") || name.contains("memorial");
-    }
-    private boolean isSeoulPlace(PlaceResponse.Result place) {
-        String address = resolveAddress(
-                place.geometry.location.lat,
-                place.geometry.location.lng
-        );
-        return address != null &&
-                (address.contains("서울특별시") || address.contains("서울") || address.contains("Seoul"));
     }
 
     private boolean isNearAnyCoreHeritage(double lat, double lng) {
@@ -416,7 +409,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         return results[0] <= maxMeter;
     }
 
-    // 점수 계산 (평점 × 20 + log(리뷰수) × 10) 결과 데이터 정렬시 사용
     private double calculateScore(PlaceResponse.Result place) {
         return place.rating * 20 + Math.log(place.user_ratings_total + 1) * 10;
     }
@@ -469,18 +461,28 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         for (Marker marker : markers) marker.setMap(null);
         markers.clear();
     }
-    private String resolveAddress(double lat, double lng) {
-        try {
-            Geocoder geocoder = new Geocoder(this, Locale.KOREAN);
-            List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                String full = addresses.get(0).getAddressLine(0);
-                return cleanAddress(full);
+
+    interface AddressCallback {
+        void onAddressResolved(String address);
+    }
+
+    private void resolveAddressAsync(double lat, double lng, AddressCallback callback) {
+        new Thread(() -> {
+            String resultAddress = "주소 정보 없음";
+            try {
+                Geocoder geocoder = new Geocoder(this, Locale.KOREAN);
+                List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    String full = addresses.get(0).getAddressLine(0);
+                    resultAddress = cleanAddress(full);
+                }
+            } catch (IOException e) {
+                Log.e(TAG, "주소 변환 실패", e);
             }
-        } catch (IOException e) {
-            Log.e(TAG, "주소 변환 실패", e);
-        }
-        return "주소 정보 없음";
+
+            final String finalAddress = resultAddress;
+            runOnUiThread(() -> callback.onAddressResolved(finalAddress));
+        }).start();
     }
 
     private String cleanAddress(String address) {
@@ -489,15 +491,13 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 .replace("대한민국 ", "")
                 .replace("대한민국,", "")
                 .replace("대한민국", "")
-                .replaceAll(",?\\s*KR$", "")   // 끝에 붙는 ", KR" 또는 " KR" 제거
-                .replaceAll("^KR\\s*", "")     // 앞에 붙는 "KR " 제거
+                .replaceAll(",?\\s*KR$", "")
+                .replaceAll("^KR\\s*", "")
                 .trim();
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String[] permissions,
-                                           @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (locationSource.onRequestPermissionsResult(requestCode, permissions, grantResults)) {
             naverMap.setLocationTrackingMode(
