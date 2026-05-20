@@ -75,7 +75,7 @@ public class ChattingActivity extends AppCompatActivity {
 
     private void initRetrofit() {
         Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("http://10.88.138.74:5000/")
+                .baseUrl("http://10.0.2.2:5000/")
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
         pythonApi = retrofit.create(PythonApi.class);

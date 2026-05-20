@@ -1,7 +1,9 @@
 package com.inhatc.guidanceproject;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,16 +31,16 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
     private static final int PERMISSION_REQUEST_CODE = 100;
 
-    private static final double SEOUL_LAT = 37.5665;
-    private static final double SEOUL_LNG = 126.9780;
+    private static final double DEFAULT_LAT = 37.4481;
+    private static final double DEFAULT_LNG = 126.6569;
 
     private NaverMap naverMap;
     private FusedLocationSource locationSource;
 
     private final List<Marker> markers = new ArrayList<>();
 
-    private double currentLat = SEOUL_LAT;
-    private double currentLng = SEOUL_LNG;
+    private double currentLat = DEFAULT_LAT;
+    private double currentLng = DEFAULT_LNG;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +48,22 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
         NaverMapSdk.getInstance(this).setClient(new NaverMapSdk.NcpKeyClient("jlssfwuqzz"));
         setContentView(R.layout.activity_maplogic);
+
+        double lat = getIntent().getDoubleExtra("current_lat", DEFAULT_LAT);
+        double lng = getIntent().getDoubleExtra("current_lng", DEFAULT_LNG);
+        if (lat != DEFAULT_LAT || lng != DEFAULT_LNG) {
+            currentLat = lat;
+            currentLng = lng;
+        }
+
+        Button btnOpenChat = findViewById(R.id.btn_open_chat);
+        btnOpenChat.setOnClickListener(v -> {
+            Intent intent = new Intent(MapLogicActivity.this, ChattingActivity.class);
+            // 현재 위치 정보를 전달
+            intent.putExtra("current_lat", currentLat);
+            intent.putExtra("current_lng", currentLng);
+            startActivity(intent);
+        });
 
         initMap();
     }
@@ -80,6 +98,12 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         });
         naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
         naverMap.getUiSettings().setLocationButtonEnabled(true);
+
+        // 전달받은 GPT JSON 처리
+        String gptJson = getIntent().getStringExtra("gpt_json");
+        if (gptJson != null) {
+            handleGptResponse(gptJson);
+        }
     }
 
     // =========================================================
@@ -111,7 +135,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     // =========================================================
     private void searchPlace(String name, String type) {
 
-        String location = SEOUL_LAT + "," + SEOUL_LNG;
+        String location = currentLat + "," + currentLng;
 
         GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
 
@@ -200,13 +224,13 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     }
 
     // =========================================================
-    // 서울 필터
+    // 서울 필터 (반경 40km 내)
     // =========================================================
     private boolean isSeoul(double lat, double lng) {
 
         float[] result = new float[1];
 
-        android.location.Location.distanceBetween(lat, lng, SEOUL_LAT, SEOUL_LNG, result);
+        android.location.Location.distanceBetween(lat, lng, DEFAULT_LAT, DEFAULT_LNG, result);
         return result[0] < 40000;
     }
 
