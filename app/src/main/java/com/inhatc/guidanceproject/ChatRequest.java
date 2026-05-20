@@ -5,10 +5,14 @@ import java.util.List;
 public class ChatRequest {
     private String message;
     private List<RestaurantInfo> restaurants;
+    private double lat;
+    private double lng;
 
-    public ChatRequest(String message, List<RestaurantInfo> restaurants) {
+    public ChatRequest(String message, List<RestaurantInfo> restaurants, double lat, double lng) {
         this.message = message;
         this.restaurants = restaurants;
+        this.lat = lat;
+        this.lng = lng;
     }
 
     public static class RestaurantInfo {
