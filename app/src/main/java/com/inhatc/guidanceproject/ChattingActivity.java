@@ -37,7 +37,6 @@ public class ChattingActivity extends AppCompatActivity {
     private PythonApi pythonApi;
     private double currentLat;
     private double currentLng;
-
     private String lastGptJson = null;
 
     @Override
