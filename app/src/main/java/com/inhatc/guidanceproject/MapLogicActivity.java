@@ -78,9 +78,9 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     };
 
     private FusedLocationSource locationSource;
-    private NaverMap             naverMap;
-    private boolean              isFirstLocation = true;
-    private String               currentCity     = "";
+    private NaverMap naverMap;
+    private boolean isFirstLocation = true;
+    private String  currentCity     = "";
 
     private final List<Marker> restaurantMarkers = new ArrayList<>();
     private final List<Marker> museumMarkers     = new ArrayList<>();
@@ -402,8 +402,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         return false;
     }
 
-    private boolean isWithinDistance(double lat, double lng,
-                                     double centerLat, double centerLng, float maxMeter) {
+    private boolean isWithinDistance(double lat, double lng, double centerLat, double centerLng, float maxMeter) {
         float[] results = new float[1];
         android.location.Location.distanceBetween(lat, lng, centerLat, centerLng, results);
         return results[0] <= maxMeter;
