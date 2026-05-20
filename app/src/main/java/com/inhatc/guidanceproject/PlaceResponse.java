@@ -16,8 +16,6 @@ public class PlaceResponse {
 
         public String vicinity;
 
-        public String formatted_address;
-
         public Geometry geometry;
     }
 

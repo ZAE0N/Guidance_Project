@@ -16,17 +16,24 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.GuidanceProject">
+
         <activity
             android:name=".MapLogicActivity"
+            android:launchMode="singleTop"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+
         </activity>
 
+
         <activity android:name=".ChattingActivity" />
+
+
 
         <meta-data
             android:name="com.naver.maps.map.CLIENT_ID"

@@ -66,8 +66,9 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     private double currentLat = DEFAULT_LAT;
     private double currentLng = DEFAULT_LNG;
 
+    private boolean isMapReady = false;
+    private String pendingGptJson = null;
     private boolean isLocationReady = false;
-    private boolean isGptLoaded = false;
 
     private CardView placeCard;
     private TextView tvName;
@@ -113,6 +114,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     @Override
     public void onMapReady(@NonNull NaverMap map) {
         naverMap = map;
+        isMapReady = true;
+
         naverMap.setLocationSource(locationSource);
         ActivityCompat.requestPermissions(this, PERMISSIONS, PERMISSION_REQUEST_CODE);
 
@@ -124,26 +127,30 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             currentLat = location.getLatitude();
             currentLng = location.getLongitude();
 
-            if(!isLocationReady){
+            if (!isLocationReady) {
                 isLocationReady = true;
                 naverMap.moveCamera(CameraUpdate.scrollTo(new LatLng(currentLat, currentLng)));
-                if(!isGptLoaded){
-                    isGptLoaded = true;
-                    String gptJson = getIntent().getStringExtra("gpt_json");
 
-                    if(gptJson!=null){
-                        handleGptResponse(gptJson);
-                    }
+                if (pendingGptJson != null) {
+                    handleGptResponse(pendingGptJson);
+                    pendingGptJson = null;
                 }
             }
         });
+
         naverMap.setOnMapClickListener((point, latLng) -> {
             placeCard.setVisibility(View.GONE);
         });
+
+        String gptJson = getIntent().getStringExtra("gpt_json");
+        if (gptJson != null) {
+            pendingGptJson = gptJson;
+        }
     }
 
     public void handleGptResponse(String gptJson) {
-        if (!isLocationReady) return;
+        if (!isLocationReady)
+            return;
 
         clearMarkers();
 
@@ -159,7 +166,21 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             Log.e(TAG, "JSON ERROR", e);
         }
     }
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
 
+        String gptJson = intent.getStringExtra("gpt_json");
+
+        if (gptJson != null) {
+            pendingGptJson = gptJson;
+            if (isLocationReady) {
+                handleGptResponse(pendingGptJson);
+                pendingGptJson = null;
+            }
+        }
+    }
     private void searchPlace(String name, String type) {
         GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
         api.getNearbyPlaces(
@@ -196,7 +217,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         double lat = place.geometry.location.lat;
         double lng = place.geometry.location.lng;
 
-        if (markerNames.contains(name)) return;
+        if (markerNames.contains(name))
+            return;
 
         if (name.contains("역")
                 || name.contains("station")
@@ -212,14 +234,15 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         if (type.equals("restaurant")) {
             if (!isWithinDistance(lat, lng, currentLat, currentLng, 1000)) return;
 
-            addMarker(lat, lng, place.name, "맛집 ⭐ " + place.rating, MarkerIcons.GREEN);
+            addMarker(place, "맛집", MarkerIcons.GREEN);
             return;
         }
 
         if (type.equals("museum")) {
-            if (!isSeoul(lat, lng)) return;
+            if (!isSeoul(lat, lng))
+                return;
 
-            addMarker(lat, lng, place.name, "박물관", MarkerIcons.RED);
+            addMarker(place, "박물관", MarkerIcons.RED);
             return;
         }
 
@@ -232,29 +255,44 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             if(!valid)
                 return;
 
-            addMarker(lat,
-                    lng, place.name, "궁궐", MarkerIcons.BLUE);
+            addMarker(place, "궁궐", MarkerIcons.BLUE);
+
         }
     }
 
-    private void addMarker(double lat, double lng, String title, String sub, OverlayImage icon) {
+    private void addMarker(
+            PlaceResponse.Result place,
+            String category,
+            OverlayImage icon
+    ) {
+
+        if (place == null || place.geometry == null)
+            return;
+
+        double lat = place.geometry.location.lat;
+        double lng = place.geometry.location.lng;
+
         Marker marker = new Marker();
         marker.setPosition(new LatLng(lat, lng));
-        marker.setCaptionText(title);
+        marker.setCaptionText(place.name);
         marker.setIcon(icon);
         marker.setMap(naverMap);
 
         marker.setOnClickListener(overlay -> {
-            tvName.setText(title);
-            tvCategory.setText(sub);
-            tvAddress.setText(getAddress(lat, lng));
+
+            tvName.setText(place.name);
+            tvCategory.setText(category + "\n⭐ " + place.rating + " (" + place.user_ratings_total + "개 리뷰)");
+            tvAddress.setText(getAddress(lat,lng));
             placeCard.setVisibility(View.VISIBLE);
+
             return true;
         });
 
         markers.add(marker);
-        markerNames.add(title == null ? "" : title.toLowerCase());
+        markerNames.add(place.name == null ? "" : place.name.toLowerCase());
     }
+
+
 
     private String getAddress(double lat, double lng) {
         try {
