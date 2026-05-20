@@ -120,21 +120,23 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         naverMap.getUiSettings().setLocationButtonEnabled(true);
 
         naverMap.addOnLocationChangeListener(location -> {
+
             currentLat = location.getLatitude();
             currentLng = location.getLongitude();
-            isLocationReady = true;
 
-            naverMap.moveCamera(CameraUpdate.scrollTo(new LatLng(currentLat, currentLng)));
+            if(!isLocationReady){
+                isLocationReady = true;
+                naverMap.moveCamera(CameraUpdate.scrollTo(new LatLng(currentLat, currentLng)));
+                if(!isGptLoaded){
+                    isGptLoaded = true;
+                    String gptJson = getIntent().getStringExtra("gpt_json");
 
-            if (!isGptLoaded) {
-                isGptLoaded = true;
-                String gptJson = getIntent().getStringExtra("gpt_json");
-                if (gptJson != null) {
-                    handleGptResponse(gptJson);
+                    if(gptJson!=null){
+                        handleGptResponse(gptJson);
+                    }
                 }
             }
         });
-
         naverMap.setOnMapClickListener((point, latLng) -> {
             placeCard.setVisibility(View.GONE);
         });
