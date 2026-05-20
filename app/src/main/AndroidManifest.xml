@@ -31,6 +31,10 @@
         <meta-data
             android:name="com.naver.maps.map.CLIENT_ID"
             android:value="jlssfwuqzz" />
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg"/>
     </application>
 
 </manifest>
