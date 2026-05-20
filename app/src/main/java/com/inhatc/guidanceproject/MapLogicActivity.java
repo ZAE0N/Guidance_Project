@@ -76,14 +76,14 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             currentLat = location.getLatitude();
             currentLng = location.getLongitude();
 
-            naverMap.moveCamera(
-                    CameraUpdate.scrollTo(new LatLng(currentLat, currentLng))
-            );
+            naverMap.moveCamera(CameraUpdate.scrollTo(new LatLng(currentLat, currentLng)));
         });
+        naverMap.setLocationTrackingMode(LocationTrackingMode.Follow);
+        naverMap.getUiSettings().setLocationButtonEnabled(true);
     }
 
     // =========================================================
-    // GPT 결과 처리
+    // GPT 결과 처리 (Chatting Activity에서 처리 필요)
     // =========================================================
     public void handleGptResponse(String gptJson) {
 
@@ -98,7 +98,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 JSONObject p = places.getJSONObject(i);
                 String name = p.getString("name");
                 String type = p.getString("type");
-
                 searchPlace(name, type);
             }
 
@@ -114,20 +113,17 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
         String location = SEOUL_LAT + "," + SEOUL_LNG;
 
-        GooglePlacesApi api =
-                RetrofitClient.getClient().create(GooglePlacesApi.class);
+        GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
 
-        api.getNearbyPlaces(
-                location, 50000, "", name, "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg", "ko"
-        ).enqueue(new Callback<PlaceResponse>() {
+        api.getNearbyPlaces(location, 50000, "", name, "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg", "ko").enqueue(new Callback<PlaceResponse>() {
 
             @Override
             public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
 
                 if (!response.isSuccessful() || response.body() == null) return;
                 List<PlaceResponse.Result> results = response.body().results;
-                if (results == null || results.isEmpty()) return;
-
+                if (results == null || results.isEmpty())
+                    return;
                 applyFilter(results.get(0), name, type);
             }
 
@@ -155,12 +151,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
             if (!isWithinDistance(lat, lng, currentLat, currentLng, 1000))
                 return;
-
-            addMarker(lat, lng,
-                    gptName,
-                    "맛집 ⭐ " + place.rating,
-                    MarkerIcons.GREEN);
-
+            addMarker(lat, lng, gptName, "맛집 ⭐ " + place.rating, MarkerIcons.GREEN);
             return;
         }
 
@@ -169,14 +160,13 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         // -------------------------
         if (type.equals("museum") || type.equals("heritage")) {
 
-            if (!isSeoul(lat, lng)) return;
+            if (!isSeoul(lat, lng))
+                return;
 
             boolean isWar = name.contains("전쟁") || name.contains("war") || name.contains("memorial");
 
             OverlayImage icon = isWar ? MarkerIcons.RED : MarkerIcons.BLUE;
-
             String label = isWar ? "기념관" : type.equals("museum") ? "박물관" : "문화재";
-
             addMarker(lat, lng, gptName, label + " ⭐ " + place.rating, icon);
 
 
@@ -195,7 +185,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         }
 
         marker.setMap(naverMap);
-
         markers.add(marker);
     }
 
@@ -206,12 +195,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
         float[] result = new float[1];
 
-        android.location.Location.distanceBetween(
-                lat, lng,
-                clat, clng,
-                result
-        );
-
+        android.location.Location.distanceBetween(lat, lng, clat, clng, result);
         return result[0] <= meter;
     }
 
@@ -222,12 +206,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
         float[] result = new float[1];
 
-        android.location.Location.distanceBetween(
-                lat, lng,
-                SEOUL_LAT, SEOUL_LNG,
-                result
-        );
-
+        android.location.Location.distanceBetween(lat, lng, SEOUL_LAT, SEOUL_LNG, result);
         return result[0] < 40000;
     }
 
