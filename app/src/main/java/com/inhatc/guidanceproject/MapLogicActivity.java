@@ -89,14 +89,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
         placeCard.setVisibility(View.GONE);
 
-        Button btnOpenChat = findViewById(R.id.btn_open_chat);
-        btnOpenChat.setOnClickListener(v -> {
-            Intent intent = new Intent(this, ChattingActivity.class);
-            intent.putExtra("current_lat", currentLat);
-            intent.putExtra("current_lng", currentLng);
-            startActivity(intent);
-        });
-
         initMap();
     }
 
@@ -166,6 +158,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             Log.e(TAG, "JSON ERROR", e);
         }
     }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -286,8 +279,6 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         markers.add(marker);
         markerNames.add(place.name == null ? "" : place.name.toLowerCase());
     }
-
-
 
     private String getAddress(double lat, double lng) {
         try {
