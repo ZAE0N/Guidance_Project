@@ -1,10 +1,9 @@
 package com.inhatc.guidanceproject;
 
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -14,48 +13,66 @@ import java.util.List;
 
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ChatViewHolder> {
 
-    private List<ChatMessage> messageList;
+    public interface OnMapClickListener {
+        void onMapClick(String gptJson);
+    }
 
-    public ChatAdapter(List<ChatMessage> messageList) {
+    private final List<ChatMessage> messageList;
+    private final OnMapClickListener mapClickListener;
+
+    public ChatAdapter(List<ChatMessage> messageList, OnMapClickListener listener) {
         this.messageList = messageList;
+        this.mapClickListener = listener;
     }
 
     @NonNull
     @Override
     public ChatViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // 커스텀 레이아웃으로 변경
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_chat, parent, false);
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_chat, parent, false);
         return new ChatViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ChatViewHolder holder, int position) {
         ChatMessage message = messageList.get(position);
-        holder.tvMessage.setText(message.getContent());
-
-        // 부모 레이아웃(LinearLayout)의 Gravity를 설정하여 정렬합니다.
-        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) holder.tvMessage.getLayoutParams();
-
-        if (message.isUser()) {
-            params.gravity = Gravity.END; // 오른쪽 (사용자)
-            holder.tvMessage.setBackgroundResource(android.R.drawable.editbox_dropdown_light_frame);
-        } else {
-            params.gravity = Gravity.START; // 왼쪽 (AI)
-            holder.tvMessage.setBackgroundResource(android.R.drawable.editbox_dropdown_dark_frame);
-        }
-        holder.tvMessage.setLayoutParams(params);
+        holder.bind(message, mapClickListener);
     }
 
     @Override
-    public int getItemCount() {
-        return messageList.size();
-    }
+    public int getItemCount() { return messageList.size(); }
 
     static class ChatViewHolder extends RecyclerView.ViewHolder {
         TextView tvMessage;
+        Button btnMap;
+
         ChatViewHolder(@NonNull View itemView) {
             super(itemView);
             tvMessage = itemView.findViewById(R.id.tvChatMessage);
+            btnMap    = itemView.findViewById(R.id.btnShowMap);
+        }
+
+        void bind(ChatMessage message, OnMapClickListener listener) {
+            tvMessage.setText(message.getContent());
+
+            if (message.isUser()) {
+                // 사용자 말풍선: 오른쪽 정렬
+                itemView.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+                tvMessage.setBackgroundResource(R.drawable.bg_bubble_user);
+                btnMap.setVisibility(View.GONE);
+            } else {
+                // AI 말풍선: 왼쪽 정렬
+                itemView.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+                tvMessage.setBackgroundResource(R.drawable.bg_bubble_ai);
+
+                // 지도 버튼: JSON 있을 때만 표시
+                if (message.getGptJson() != null) {
+                    btnMap.setVisibility(View.VISIBLE);
+                    btnMap.setOnClickListener(v -> listener.onMapClick(message.getGptJson()));
+                } else {
+                    btnMap.setVisibility(View.GONE);
+                }
+            }
         }
     }
 }

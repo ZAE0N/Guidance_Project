@@ -6,8 +6,8 @@ import android.location.Geocoder;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,51 +26,40 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ChattingActivity extends AppCompatActivity {
 
+    private static final String TAG = "ChattingActivity";
+
     private RecyclerView recyclerView;
     private ChatAdapter chatAdapter;
     private List<ChatMessage> messageList = new ArrayList<>();
 
     private EditText etChatInput;
-    private Button btnSend;
-    private Button btnShowMap;
+    private ImageButton btnSend;
 
     private PythonApi pythonApi;
     private double currentLat;
     private double currentLng;
 
-    private String lastGptJson = null;
+    private String sessionId = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chatting);
 
-        currentLat = getIntent().getDoubleExtra("current_lat", 37.4481);
-        currentLng = getIntent().getDoubleExtra("current_lng", 126.6569);
+        currentLat = getIntent().getDoubleExtra("current_lat", 37.550263);
+        currentLng = getIntent().getDoubleExtra("current_lng", 126.997083);
 
-        recyclerView = findViewById(R.id.recyclerViewChat);
-        etChatInput = findViewById(R.id.etChatInput);
-        btnSend = findViewById(R.id.btnSend);
-        btnShowMap = findViewById(R.id.btnShowMap);
+        recyclerView  = findViewById(R.id.recyclerViewChat);
+        etChatInput   = findViewById(R.id.etChatInput);
+        btnSend       = findViewById(R.id.btnSend);
 
-        chatAdapter = new ChatAdapter(messageList);
+        chatAdapter = new ChatAdapter(messageList, this::onMapButtonClicked);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(chatAdapter);
 
         initRetrofit();
 
         btnSend.setOnClickListener(v -> sendMessage());
-
-        btnShowMap.setEnabled(false);
-        btnShowMap.setOnClickListener(v -> {
-            if (lastGptJson != null) {
-                Intent intent = new Intent(ChattingActivity.this, MapLogicActivity.class);
-                intent.putExtra("gpt_json", lastGptJson);
-                intent.putExtra("current_lat", currentLat);
-                intent.putExtra("current_lng", currentLng);
-                startActivity(intent);
-            }
-        });
     }
 
     private void initRetrofit() {
@@ -85,13 +74,13 @@ public class ChattingActivity extends AppCompatActivity {
         String message = etChatInput.getText().toString().trim();
         if (TextUtils.isEmpty(message)) return;
 
-        addMessage(message, true);
+        addUserMessage(message);
         etChatInput.setText("");
 
-        fetchNearbyRestaurantsAndAsk(message);
+        fetchNearbyPlacesAndAsk(message);
     }
 
-    private void fetchNearbyRestaurantsAndAsk(String userMessage) {
+    private void fetchNearbyPlacesAndAsk(String userMessage) {
         String location = currentLat + "," + currentLng;
         GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
 
@@ -106,55 +95,77 @@ public class ChattingActivity extends AppCompatActivity {
                                         r.name, r.rating, r.vicinity));
                             }
                         }
-                        askGptWithRestaurants(userMessage, restaurants);
+                        askGpt(userMessage, restaurants);
                     }
 
                     @Override
                     public void onFailure(Call<PlaceResponse> call, Throwable t) {
-                        Log.e("ChattingActivity", "Places 검색 실패: " + t.getMessage());
-                        askGptWithRestaurants(userMessage, new ArrayList<>());
+                        Log.e(TAG, "Places 검색 실패: " + t.getMessage());
+                        askGpt(userMessage, new ArrayList<>());
                     }
                 });
     }
 
-    private void askGptWithRestaurants(String message, List<ChatRequest.RestaurantInfo> restaurants) {
+    private void askGpt(String message, List<ChatRequest.RestaurantInfo> restaurants) {
         String address = getAddress(currentLat, currentLng);
-
         String detailedMessage = String.format(
                 "사용자의 현재 위치는 [%s] (좌표: 위도 %.6f, 경도 %.6f)입니다. 사용자 질문: %s",
                 address, currentLat, currentLng, message);
 
-        ChatRequest request = new ChatRequest(detailedMessage, restaurants, currentLat, currentLng);
+        ChatRequest request = new ChatRequest(detailedMessage, restaurants, currentLat, currentLng, sessionId);
 
         pythonApi.askGpt(request).enqueue(new Callback<ChatResponse>() {
             @Override
             public void onResponse(Call<ChatResponse> call, Response<ChatResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    String aiAnswer = response.body().getAnswer();
+                    ChatResponse body = response.body();
 
-                    addMessage(aiAnswer, false);
-
-                    String jsonPart = extractJson(aiAnswer);
-                    if (jsonPart != null) {
-                        lastGptJson = jsonPart;
-                        btnShowMap.setEnabled(true);
-                        addMessage("📍 지도에서 확인하려면 [지도 보기] 버튼을 눌러주세요.", false);
+                    // 세션 ID 저장
+                    if (sessionId == null) {
+                        sessionId = body.getSessionId();
                     }
+
+                    String fullAnswer = body.getAnswer();
+                    String jsonPart   = extractJson(fullAnswer);
+                    // 사용자에게 보여줄 텍스트에서 JSON 제거
+                    String displayText = jsonPart != null
+                            ? fullAnswer.replace(jsonPart, "").trim()
+                            : fullAnswer;
+
+                    // AI 말풍선 + 지도 버튼 여부
+                    addAiMessage(displayText, jsonPart);
                 }
             }
 
             @Override
             public void onFailure(Call<ChatResponse> call, Throwable t) {
-                Log.e("ChattingActivity", "통신 실패: " + t.getMessage());
+                Log.e(TAG, "통신 실패: " + t.getMessage());
                 Toast.makeText(ChattingActivity.this, "서버 연결 실패", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void addMessage(String content, boolean isUser) {
-        messageList.add(new ChatMessage(content, isUser));
+    /** 사용자 말풍선 추가 */
+    private void addUserMessage(String content) {
+        messageList.add(new ChatMessage(content, true, null));
         chatAdapter.notifyItemInserted(messageList.size() - 1);
         recyclerView.scrollToPosition(messageList.size() - 1);
+    }
+
+    /** AI 말풍선 추가 (지도 JSON 있으면 버튼도 함께) */
+    private void addAiMessage(String content, String gptJson) {
+        messageList.add(new ChatMessage(content, false, gptJson));
+        chatAdapter.notifyItemInserted(messageList.size() - 1);
+        recyclerView.scrollToPosition(messageList.size() - 1);
+    }
+
+    /** 지도 보기 버튼 콜백 */
+    private void onMapButtonClicked(String gptJson) {
+        Intent intent = new Intent(this, MapLogicActivity.class);
+        intent.putExtra("gpt_json", gptJson);
+        intent.putExtra("current_lat", currentLat);
+        intent.putExtra("current_lng", currentLng);
+        startActivity(intent);
     }
 
     private String extractJson(String text) {
@@ -170,7 +181,7 @@ public class ChattingActivity extends AppCompatActivity {
                 }
             }
         } catch (Exception e) {
-            Log.e("ChattingActivity", "JSON 추출 실패", e);
+            Log.e(TAG, "JSON 추출 실패", e);
         }
         return null;
     }
@@ -186,7 +197,7 @@ public class ChattingActivity extends AppCompatActivity {
                 return addresses.get(0).getAddressLine(0);
             }
         } catch (Exception e) {
-            Log.e("ChattingActivity", "주소 변환 실패: " + e.getMessage());
+            Log.e(TAG, "주소 변환 실패: " + e.getMessage());
         }
         return String.format("위도 %.4f, 경도 %.4f", lat, lng);
     }
