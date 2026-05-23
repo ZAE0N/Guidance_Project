@@ -89,7 +89,8 @@
 ## 🔌 시스템 아키텍처
 ### Python 파일과 Android Studio 연결
 1.  **API 서버:** FastAPI 라이브러리를 사용하여 서버 구축. 챗봇 로직 및 Supabase 연동 처리.
-2.  **클라이언트 통신:** Retrofit 라이브러리를 이용하여 서버에 데이터 요청 및 수신.
+2.  **클라이언트 통신:** OkHttp와 Retrofit 라이브러리를 이용하여 서버에 데이터 요청 및 수신.
+3.  **TTS-STT:** Android (OkHttp)  →  FastAPI 서버  →  OpenAI TTS API → FastAPI 서버 → Android (OkHttp)
 *(연결 상세 방식은 추가 조사 진행 중)*
 
 ---
