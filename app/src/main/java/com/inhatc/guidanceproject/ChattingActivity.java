@@ -46,8 +46,8 @@ public class ChattingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chatting);
 
-        currentLat = getIntent().getDoubleExtra("current_lat", 37.550263);
-        currentLng = getIntent().getDoubleExtra("current_lng", 126.997083);
+        currentLat = getIntent().getDoubleExtra("current_lat", 37.5665);
+        currentLng = getIntent().getDoubleExtra("current_lng", 126.9780);
 
         recyclerView  = findViewById(R.id.recyclerViewChat);
         etChatInput   = findViewById(R.id.etChatInput);
@@ -81,7 +81,33 @@ public class ChattingActivity extends AppCompatActivity {
     }
 
     private void fetchNearbyPlacesAndAsk(String userMessage) {
-        String location = currentLat + "," + currentLng;
+        // 마지막 추천 장소 좌표 추출 (있으면 그 근처로 검색)
+        double searchLat = currentLat;
+        double searchLng = currentLng;
+
+        // 마지막 AI 메시지에서 JSON 추출해서 첫 번째 장소 좌표 사용
+        for (int i = messageList.size() - 1; i >= 0; i--) {
+            ChatMessage msg = messageList.get(i);
+            if (!msg.isUser() && msg.getGptJson() != null) {
+                try {
+                    org.json.JSONObject root = new org.json.JSONObject(msg.getGptJson());
+                    org.json.JSONArray places = root.getJSONArray("places");
+                    if (places.length() > 0) {
+                        org.json.JSONObject first = places.getJSONObject(0);
+                        searchLat = first.getDouble("lat");
+                        searchLng = first.getDouble("lng");
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "이전 장소 좌표 추출 실패", e);
+                }
+                break;
+            }
+        }
+
+        final double finalLat = searchLat;
+        final double finalLng = searchLng;
+
+        String location = finalLat + "," + finalLng;
         GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
 
         api.getNearbyPlaces(location, 1000, "restaurant", "", "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg", "ko")
@@ -165,11 +191,15 @@ public class ChattingActivity extends AppCompatActivity {
         intent.putExtra("gpt_json", gptJson);
         intent.putExtra("current_lat", currentLat);
         intent.putExtra("current_lng", currentLng);
+        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
     }
 
     private String extractJson(String text) {
         try {
+            // 코드블록 제거
+            text = text.replaceAll("```json", "").replaceAll("```", "").trim();
+
             int start = text.indexOf("{\"places\"");
             if (start == -1) return null;
             int depth = 0;
