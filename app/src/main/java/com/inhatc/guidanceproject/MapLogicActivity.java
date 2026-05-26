@@ -252,7 +252,9 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                             || name.contains("주차장")
                             || name.contains("안내소")
                             || name.contains("매표소")
-                            || name.contains("어린이");
+                            || name.contains("어린이")
+                            || name.contains("전통문화배움터")
+                            || name.contains("경복궁");
 
             if (!valid || exclude)
                 return;
