@@ -222,8 +222,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 || name.contains("공원")
                 || name.contains("터미널")
                 || name.contains("매표소")
-                || name.contains("추억의거리")
-                || name.contains("어린이"))
+                || name.contains("추억의거리"))
         {
 
             return;
@@ -252,7 +251,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                             || name.contains("식당")
                             || name.contains("주차장")
                             || name.contains("안내소")
-                            || name.contains("매표소");
+                            || name.contains("매표소")
+                            || name.contains("어린이");
 
             if (!valid || exclude)
                 return;
