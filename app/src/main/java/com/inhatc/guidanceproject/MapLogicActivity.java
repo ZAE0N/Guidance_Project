@@ -198,16 +198,21 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
     }
 
     private void applyFilter(PlaceResponse.Result place, String type) {
+
         if (place == null || place.geometry == null)
             return;
 
         String name = place.name == null ? "" : place.name.toLowerCase();
+
         double lat = place.geometry.location.lat;
         double lng = place.geometry.location.lng;
+
+        Log.d(TAG, "name = " + place.name);
 
         if (markerNames.contains(name))
             return;
 
+        // 공통 제외
         if (name.contains("역")
                 || name.contains("station")
                 || name.contains("지하철")
@@ -217,44 +222,49 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 || name.contains("공원")
                 || name.contains("터미널")
                 || name.contains("매표소")
-                || name.contains("추억의거리"))
+                || name.contains("추억의거리")
+                || name.contains("어린이"))
         {
+
             return;
         }
 
+        // 맛집
         if (type.equals("restaurant")) {
-            if (!isWithinDistance(lat, lng, currentLat, currentLng, 2000)) return;
+
+            if (!isWithinDistance(lat, lng, currentLat, currentLng, 2000))
+                return;
 
             addMarker(place, "맛집", MarkerIcons.GREEN);
             return;
         }
 
+        // 박물관
         if (type.equals("museum")) {
 
             if (!isSeoul(lat, lng))
                 return;
 
-            boolean isMuseum = false;
+            boolean valid = name.contains("박물관")
+                            || name.contains("museum");
 
-            if(place.types!= null){
-                for(String t : place.types){
-                    if(t.equals("museum")){
-                        isMuseum = true;
-                        break;
-                    }
-                }
-            }
+            boolean exclude = name.contains("카페")
+                            || name.contains("식당")
+                            || name.contains("주차장")
+                            || name.contains("안내소")
+                            || name.contains("매표소");
 
-            if(!isMuseum)
+            if (!valid || exclude)
                 return;
 
             addMarker(place, "박물관", MarkerIcons.RED);
             return;
         }
 
+        // 궁궐
         if (type.equals("heritage")) {
 
-            if(!isSeoul(lat,lng))
+            if (!isSeoul(lat, lng))
                 return;
 
             boolean valid = name.equals("경복궁")
@@ -267,10 +277,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 return;
 
             addMarker(place, "궁궐", MarkerIcons.BLUE);
-
         }
     }
-
     private void addMarker(
             PlaceResponse.Result place,
             String category,
