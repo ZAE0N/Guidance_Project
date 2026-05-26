@@ -215,12 +215,14 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 || name.contains("안내소")
                 || name.contains("센터")
                 || name.contains("공원")
-                || name.contains("터미널")) {
+                || name.contains("터미널")
+                || name.contains("매표소"))
+        {
             return;
         }
 
         if (type.equals("restaurant")) {
-            if (!isWithinDistance(lat, lng, currentLat, currentLng, 1000)) return;
+            if (!isWithinDistance(lat, lng, currentLat, currentLng, 2000)) return;
 
             addMarker(place, "맛집", MarkerIcons.GREEN);
             return;
@@ -239,8 +241,13 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             if(!isSeoul(lat,lng))
                 return;
 
-            boolean valid = name.contains("경복궁") || name.contains("창덕궁") || name.contains("덕수궁") || name.contains("창경궁") || name.contains("경희궁");
-            if(!valid)
+            boolean valid = name.equals("경복궁")
+                            || name.equals("창덕궁")
+                            || name.equals("덕수궁")
+                            || name.equals("창경궁")
+                            || name.equals("경희궁");
+
+            if (!valid)
                 return;
 
             addMarker(place, "궁궐", MarkerIcons.BLUE);
