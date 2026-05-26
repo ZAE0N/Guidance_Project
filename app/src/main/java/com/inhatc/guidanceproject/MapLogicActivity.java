@@ -174,25 +174,71 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
             }
         }
     }
-    private void searchPlace(String name, String type) {
-        GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
-        api.getNearbyPlaces(currentLat + "," + currentLng, 50000, "", name, API_KEY, "ko"
+    private void searchPlace(String targetName, String type) {
+
+        GooglePlacesApi api =
+                RetrofitClient.getClient().create(GooglePlacesApi.class);
+
+        api.getNearbyPlaces(
+                currentLat + "," + currentLng,
+                50000,
+                "",
+                targetName,
+                API_KEY,
+                "ko"
         ).enqueue(new Callback<PlaceResponse>() {
+
             @Override
-            public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
-                if (!response.isSuccessful() || response.body() == null) return;
+            public void onResponse(
+                    Call<PlaceResponse> call,
+                    Response<PlaceResponse> response
+            ) {
+
+                if (!response.isSuccessful() || response.body() == null)
+                    return;
 
                 List<PlaceResponse.Result> results = response.body().results;
-                if (results == null) return;
+
+                if (results == null)
+                    return;
 
                 for (PlaceResponse.Result place : results) {
-                    applyFilter(place, type);
+
+                    if(place == null || place.name == null || place.geometry == null)
+                        continue;
+
+                    String resultName = place.name.toLowerCase();
+
+                    String target = targetName.toLowerCase();
+
+                    Log.d(TAG, "GPT="+targetName+ " / 검색="+place.name);
+
+                    // GPT 추천 이름이 포함되면 바로 채택
+                    if(resultName.contains(target) || target.contains(resultName)) {
+
+                        if(type.equals("restaurant")){
+                            addMarker(place, "맛집", MarkerIcons.GREEN);
+                        }
+
+                        else if(type.equals("museum")){
+                            addMarker(place, "박물관", MarkerIcons.RED);
+                        }
+
+                        else if(type.equals("heritage")){
+                            addMarker(place, "궁궐", MarkerIcons.BLUE);
+                        }
+
+                        return;
+                    }
                 }
             }
 
             @Override
-            public void onFailure(Call<PlaceResponse> call, Throwable t) {
-                Log.e(TAG, "API 실패", t);
+            public void onFailure(
+                    Call<PlaceResponse> call,
+                    Throwable t
+            ) {
+                Log.e(TAG,"API 실패",t);
             }
         });
     }
