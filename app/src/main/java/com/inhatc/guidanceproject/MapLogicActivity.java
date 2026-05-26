@@ -125,7 +125,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
 
                 if (pendingGptJson != null) {
                     handleGptResponse(pendingGptJson);
-                    pendingGptJson = null;
+                    //penFdingGptJson = null;
                 }
             }
         });
@@ -214,7 +214,25 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                     Log.d(TAG, "GPT="+targetName+ " / 검색="+place.name);
 
                     // GPT 추천 이름이 포함되면 바로 채택
-                    if(resultName.contains(target) || target.contains(resultName)) {
+                    if(resultName.equals(target)) {
+                        if(type.equals("restaurant")){
+                            // 거리 체크 추가
+                            double lat = place.geometry.location.lat;
+                            double lng = place.geometry.location.lng;
+                            if(!isWithinDistance(lat, lng, currentLat, currentLng, 2000)) return;
+                            addMarker(place, "맛집", MarkerIcons.GREEN);
+                        }
+                        else if(type.equals("museum")){
+                            addMarker(place, "박물관", MarkerIcons.RED);
+                        }
+                        else if(type.equals("heritage")){
+                            addMarker(place, "궁궐", MarkerIcons.BLUE);
+                        }
+                        return;
+                    }
+
+                  /*  if(resultName.contains(target) || target.contains(resultName))
+                    {
 
                         if(type.equals("restaurant")){
                             addMarker(place, "맛집", MarkerIcons.GREEN);
@@ -229,7 +247,7 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                         }
 
                         return;
-                    }
+                    }*/
                 }
             }
 

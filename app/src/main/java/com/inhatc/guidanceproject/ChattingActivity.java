@@ -9,15 +9,12 @@ import android.util.Log;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -81,11 +78,9 @@ public class ChattingActivity extends AppCompatActivity {
     }
 
     private void fetchNearbyPlacesAndAsk(String userMessage) {
-        // 마지막 추천 장소 좌표 추출 (있으면 그 근처로 검색)
         double searchLat = currentLat;
         double searchLng = currentLng;
 
-        // 마지막 AI 메시지에서 JSON 추출해서 첫 번째 장소 좌표 사용
         for (int i = messageList.size() - 1; i >= 0; i--) {
             ChatMessage msg = messageList.get(i);
             if (!msg.isUser() && msg.getGptJson() != null) {
@@ -107,10 +102,24 @@ public class ChattingActivity extends AppCompatActivity {
         final double finalLat = searchLat;
         final double finalLng = searchLng;
 
+        // 사용자 메시지에서 카테고리 판별
+        String placeType;
+        String keyword;
+        if (userMessage.contains("박물관") || userMessage.contains("museum")) {
+            placeType = "museum";
+            keyword = "박물관";
+        } else if (userMessage.contains("궁") || userMessage.contains("궁궐")) {
+            placeType = "tourist_attraction";
+            keyword = "궁궐";
+        } else {
+            placeType = "restaurant";
+            keyword = "";
+        }
+
         String location = finalLat + "," + finalLng;
         GooglePlacesApi api = RetrofitClient.getClient().create(GooglePlacesApi.class);
 
-        api.getNearbyPlaces(location, 1000, "restaurant", "", "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg", "ko")
+        api.getNearbyPlaces(location, 50000, placeType, keyword, "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg", "ko")
                 .enqueue(new Callback<PlaceResponse>() {
                     @Override
                     public void onResponse(Call<PlaceResponse> call, Response<PlaceResponse> response) {
@@ -197,17 +206,27 @@ public class ChattingActivity extends AppCompatActivity {
 
     private String extractJson(String text) {
         try {
-            // 코드블록 제거
             text = text.replaceAll("```json", "").replaceAll("```", "").trim();
 
             int start = text.indexOf("{\"places\"");
             if (start == -1) return null;
+
             int depth = 0;
             for (int i = start; i < text.length(); i++) {
                 if (text.charAt(i) == '{') depth++;
                 else if (text.charAt(i) == '}') {
                     depth--;
-                    if (depth == 0) return text.substring(start, i + 1);
+                    if (depth == 0) {
+                        String json = text.substring(start, i + 1);
+
+                        // 깨진 JSON 자동 수정: "},"{ → },{ 패턴 제거
+                        json = json.replaceAll("\",\\s*\"\\{", ",{");
+                        json = json.replaceAll("\\},\"\\{", "},{");
+
+                        // JSON 유효성 검사
+                        new org.json.JSONObject(json);
+                        return json;
+                    }
                 }
             }
         } catch (Exception e) {
