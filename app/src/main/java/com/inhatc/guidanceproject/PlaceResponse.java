@@ -17,6 +17,7 @@ public class PlaceResponse {
         public String vicinity;
 
         public Geometry geometry;
+        public List<String> types;
     }
 
     public static class Geometry {

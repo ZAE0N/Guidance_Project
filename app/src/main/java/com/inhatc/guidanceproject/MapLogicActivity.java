@@ -216,7 +216,8 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
                 || name.contains("센터")
                 || name.contains("공원")
                 || name.contains("터미널")
-                || name.contains("매표소"))
+                || name.contains("매표소")
+                || name.contains("추억의거리"))
         {
             return;
         }
@@ -229,7 +230,22 @@ public class MapLogicActivity extends AppCompatActivity implements OnMapReadyCal
         }
 
         if (type.equals("museum")) {
+
             if (!isSeoul(lat, lng))
+                return;
+
+            boolean isMuseum = false;
+
+            if(place.types!= null){
+                for(String t : place.types){
+                    if(t.equals("museum")){
+                        isMuseum = true;
+                        break;
+                    }
+                }
+            }
+
+            if(!isMuseum)
                 return;
 
             addMarker(place, "박물관", MarkerIcons.RED);
