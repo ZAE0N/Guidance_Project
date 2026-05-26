@@ -217,9 +217,6 @@ public class ChattingActivity extends AppCompatActivity {
     }
 
     private String getAddress(double lat, double lng) {
-        if (lat >= 37.44 && lat <= 37.46 && lng >= 126.64 && lng <= 126.67) {
-            return "인천광역시 미추홀구 인하로 100 (인하공업전문대학 인근)";
-        }
         Geocoder geocoder = new Geocoder(this, Locale.KOREA);
         try {
             List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
