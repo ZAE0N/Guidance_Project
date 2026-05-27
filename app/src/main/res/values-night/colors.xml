@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--  Background Colors  -->
+    <color name="bgPage">#121212</color>
+    <color name="bgWhite">#1E1E1E</color>
+    <color name="bgChatBar">#2C2C2C</color>
+    <color name="bgExampleItem">#2A2A2A</color>
+    <color name="bgExampleItemHover">#1A3A5C</color>
+    <color name="bgLangBtn">#2C2C2C</color>
+    <color name="bgDrawer">#1A1A1A</color>
+    <color name="bgDrawerItemPressed">#2C2C2C</color>
+    <!--  Text Colors  -->
+    <color name="textPrimary">#E8E8E8</color>
+    <color name="textSecondary">#9A9A9A</color>
+    <color name="textHint">#666666</color>
+    <color name="textIconBtn">#AAAAAA</color>
+    <color name="textLangBtn">#BBBBBB</color>
+    <color name="textExampleItem">#CCCCCC</color>
+    <color name="textDrawerHeader">#E8E8E8</color>
+    <color name="textDrawerHistory">#CCCCCC</color>
+    <color name="textDrawerLogout">#FF6B6B</color>
+    <!--  Border Colors  -->
+    <color name="borderLight">#333333</color>
+    <color name="borderBlue">#4A9EFF</color>
+    <color name="dividerColor">#333333</color>
+    <!--  Icon Colors  -->
+    <color name="iconBlue">#4A9EFF</color>
+    <!--  Chat Bubble Colors  -->
+    <color name="bgUserBubble">#1A6BC4</color>
+    <color name="bgAiBubble">#2C2C2C</color>
+    <color name="textUserBubble">#FFFFFF</color>
+    <color name="textAiBubble">#E8E8E8</color>
+    <!--  Shadow / Overlay  -->
+    <color name="shadowColor">#33000000</color>
+    <color name="rippleColor">#1AFFFFFF</color>
+</resources>

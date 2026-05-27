@@ -1,3 +1,28 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
+
+    <!-- Screen padding (base: ~sw320dp) -->
+    <dimen name="screen_padding_h">20dp</dimen>
+    <dimen name="screen_padding_top">8dp</dimen>
+    <dimen name="screen_padding_bottom">24dp</dimen>
+
+    <!-- Login logo -->
+    <dimen name="login_logo_size">150dp</dimen>
+    <dimen name="login_logo_margin_top">12dp</dimen>
+
+    <!-- Form elements -->
+    <dimen name="input_height">50dp</dimen>
+    <dimen name="button_height">50dp</dimen>
+    <dimen name="spacing_fields">12dp</dimen>
+    <dimen name="spacing_section">18dp</dimen>
+
+    <!-- Chat screen -->
+    <dimen name="chat_header_top">8dp</dimen>
+    <dimen name="drawer_width">260dp</dimen>
+
+    <!-- Text sizes -->
+    <dimen name="text_screen_title">22sp</dimen>
+    <dimen name="welcome_title_text">20sp</dimen>
+    <dimen name="welcome_subtitle_text">13sp</dimen>
+    <dimen name="example_item_text">13sp</dimen>
 </resources>

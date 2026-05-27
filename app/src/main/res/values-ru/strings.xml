@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GuideBot</string>
+    <string name="welcome_title">Привет! Чем могу помочь?</string>
+    <string name="welcome_subtitle">Загрузите фото или спросите о месте.</string>
+    <string name="example_1">Рекомендовать рестораны рядом</string>
+    <string name="example_2">Где это место на фото?</string>
+    <string name="example_3">Найти сувенирный магазин</string>
+    <string name="input_hint">Введите сообщение...</string>
+    <string name="btn_hamburger">Открыть меню</string>
+    <string name="btn_share">Поделиться</string>
+    <string name="share_title">Поделиться чатом</string>
+    <string name="drawer_title">GuideBot</string>
+    <string name="drawer_new_chat">Новый чат</string>
+    <string name="drawer_history_label">История чатов</string>
+    <string name="drawer_settings">Настройки</string>
+    <string name="drawer_logout">Выйти</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_section_account">Аккаунт</string>
+    <string name="settings_email_label">Email</string>
+    <string name="settings_section_display">Экран</string>
+    <string name="settings_theme_label">Тема</string>
+    <string name="settings_font_size_label">Размер шрифта</string>
+    <string name="settings_section_language">Язык</string>
+    <string name="settings_language_label">Язык по умолчанию</string>
+    <string name="settings_section_notification">Уведомления</string>
+    <string name="settings_notification_label">Получать уведомления</string>
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_version_label">Версия</string>
+    <string name="settings_feedback_label">Отправить отзыв</string>
+    <string name="settings_privacy_label">Политика конфиденциальности</string>
+    <string name="font_small">Маленький</string>
+    <string name="font_medium">Средний</string>
+    <string name="font_large">Большой</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="settings_section_tts">TTS</string>
+    <string name="settings_tts_speed_label">Скорость чтения</string>
+    <string name="settings_tts_voice_label">Голос TTS</string>
+    <string name="tts_slow">Медленно</string>
+    <string name="tts_normal">Нормально</string>
+    <string name="tts_fast">Быстро</string>
+</resources>

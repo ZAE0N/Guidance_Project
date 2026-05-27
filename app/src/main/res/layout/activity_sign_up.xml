@@ -5,14 +5,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FFFFFF"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="32dp">
+        android:paddingHorizontal="@dimen/screen_padding_h"
+        android:paddingTop="@dimen/screen_padding_top"
+        android:paddingBottom="@dimen/screen_padding_bottom">
 
         <ImageButton
             android:id="@+id/btn_back"
@@ -29,11 +30,11 @@
             android:id="@+id/tv_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/spacing_section"
             android:fontFamily="sans-serif-medium"
-            android:text="계정 생성"
+            android:text="Create Account"
             android:textColor="#1A1A1A"
-            android:textSize="26sp"
+            android:textSize="@dimen/text_screen_title"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -44,7 +45,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="서비스 이용을 위해 정보를 입력해주세요."
+            android:text="Enter your information to use the service."
             android:textColor="#888888"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -55,9 +56,9 @@
             android:id="@+id/label_email"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="@dimen/spacing_section"
             android:layout_marginStart="4dp"
-            android:text="이메일 주소"
+            android:text="Email Address"
             android:textColor="#555555"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -138,7 +139,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginStart="4dp"
-            android:text="인증번호 입력"
+            android:text="Verification Code"
             android:textColor="#555555"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -171,7 +172,7 @@
         <Button
             android:id="@+id/btn_verify_code"
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="@dimen/button_height"
             android:layout_marginTop="10dp"
             android:text="인증 확인"
             android:textColor="#FFFFFF"
@@ -203,7 +204,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginStart="4dp"
-            android:text="비밀번호"
+            android:text="Password"
             android:textColor="#555555"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -225,7 +226,7 @@
                 android:id="@+id/et_password"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="8자 이상의 영문, 숫자 조합"
+                android:hint="8+ chars with letters &amp; numbers"
                 android:inputType="textPassword"
                 android:paddingVertical="16dp"
                 android:textSize="15sp" />
@@ -237,7 +238,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginStart="4dp"
-            android:text="비밀번호 확인"
+            android:text="Confirm Password"
             android:textColor="#555555"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -259,7 +260,7 @@
                 android:id="@+id/et_password_confirm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="비밀번호를 다시 입력해주세요"
+                android:hint="Re-enter your password"
                 android:inputType="textPassword"
                 android:paddingVertical="16dp"
                 android:textSize="15sp" />
@@ -271,7 +272,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginStart="4dp"
-            android:text="기본 사용 언어 (Default Language)"
+            android:text="Default Language"
             android:textColor="#555555"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -281,7 +282,7 @@
         <FrameLayout
             android:id="@+id/fl_language_selector"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="@dimen/input_height"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_spinner"
             android:clickable="true"
@@ -298,7 +299,7 @@
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="48dp"
-                android:text="한국어 (Korean)"
+                android:text="English (영어)"
                 android:textColor="#1A1A1A"
                 android:textSize="15sp" />
 
@@ -315,8 +316,8 @@
         <Button
             android:id="@+id/btn_sign_up"
             android:layout_width="0dp"
-            android:layout_height="58dp"
-            android:layout_marginTop="24dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/spacing_section"
             android:backgroundTint="#007AFF"
             android:text="Sign Up"
             android:textColor="#FFFFFF"
@@ -331,7 +332,7 @@
             android:id="@+id/ll_login"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/spacing_section"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -340,7 +341,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="이미 계정이 있으신가요?"
+                android:text="Already have an account?"
                 android:textColor="#999999"
                 android:textSize="14sp" />
 
@@ -349,7 +350,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
-                android:text="로그인하기"
+                android:text="Log in"
                 android:textColor="#007AFF"
                 android:textSize="14sp"
                 android:textStyle="bold"

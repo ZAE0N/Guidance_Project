@@ -1,244 +1,471 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/rootLayout"
+    android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bgWhite">
-
-    <LinearLayout
-        android:id="@+id/header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="end"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="10dp"
-        android:background="@color/bgWhite">
-
-        <Button
-            android:id="@+id/btnLanguage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🌐  Language  ▾"
-            style="@style/LangButtonStyle"
-            android:textAllCaps="false" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/chatContent"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp">
-
-        <!-- Welcome Message -->
-        <LinearLayout
-            android:id="@+id/welcomeSection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:layout_marginBottom="40dp">
-
-            <TextView
-                android:id="@+id/tvWelcomeTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/welcome_title"
-                style="@style/WelcomeTitle"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:id="@+id/tvWelcomeSubtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/welcome_subtitle"
-                style="@style/WelcomeSubtitle" />
-
-        </LinearLayout>
-
-        <!-- Example Items List -->
-        <LinearLayout
-            android:id="@+id/exampleList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- Example 1: Restaurant -->
-            <LinearLayout
-                android:id="@+id/exampleItem1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_example_item"
-                android:padding="15dp"
-                android:layout_marginBottom="12dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_utensils"
-                    android:layout_marginEnd="10dp"
-                    app:tint="@color/iconBlue" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/example_1"
-                    style="@style/ExampleItemText" />
-
-            </LinearLayout>
-
-            <!-- Example 2: Camera / Photo -->
-            <LinearLayout
-                android:id="@+id/exampleItem2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_example_item"
-                android:padding="15dp"
-                android:layout_marginBottom="12dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_camera"
-                    android:layout_marginEnd="10dp"
-                    app:tint="@color/iconBlue" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/example_2"
-                    style="@style/ExampleItemText" />
-
-            </LinearLayout>
-
-            <!-- Example 3: Gift / Shop -->
-            <LinearLayout
-                android:id="@+id/exampleItem3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_example_item"
-                android:padding="15dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_gift"
-                    android:layout_marginEnd="10dp"
-                    app:tint="@color/iconBlue" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/example_3"
-                    style="@style/ExampleItemText" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-    </LinearLayout>
+    android:fitsSystemWindows="true">
 
     <!-- ═══════════════════════════════════════ -->
-    <!--  FOOTER — Chat Input Bar               -->
+    <!-- MAIN CONTENT                           -->
     <!-- ═══════════════════════════════════════ -->
     <LinearLayout
-        android:id="@+id/footer"
+        android:id="@+id/rootLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
         android:background="@color/bgWhite"
-        android:paddingStart="15dp"
-        android:paddingEnd="15dp"
-        android:paddingTop="15dp"
-        android:paddingBottom="30dp">
+        android:fitsSystemWindows="true">
 
-        <!-- Chat Bar -->
+        <!-- Header -->
         <LinearLayout
-            android:id="@+id/chatBar"
+            android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:background="@drawable/bg_chat_bar"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="@dimen/chat_header_top"
+            android:paddingBottom="10dp"
+            android:background="@color/bgWhite">
 
-            <!-- Image Upload Button -->
             <ImageButton
-                android:id="@+id/btnImageUpload"
+                android:id="@+id/btnHamburger"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_btn"
-                android:src="@drawable/ic_image"
-                android:contentDescription="@string/btn_image_upload"
+                android:src="@drawable/ic_menu"
+                android:contentDescription="@string/btn_hamburger"
                 app:tint="@color/textIconBtn" />
 
-            <!-- Text Input -->
-            <EditText
-                android:id="@+id/etChatInput"
+            <View
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:hint="@string/input_hint"
-                android:textColorHint="@color/textHint"
-                android:textColor="@color/textPrimary"
-                android:textSize="15sp"
-                android:paddingStart="5dp"
-                android:paddingEnd="5dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp"
-                android:inputType="textMultiLine|textCapSentences"
-                android:maxLines="4"
-                android:imeOptions="actionSend"
-                android:singleLine="false" />
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
-            <!-- Send Button -->
             <ImageButton
-                android:id="@+id/btnSend"
+                android:id="@+id/btnShare"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_btn"
                 android:src="@drawable/ic_send"
-                android:contentDescription="@string/btn_send"
-                app:tint="@color/iconBlue" />
-
-            <!-- Voice Input Button -->
-            <ImageButton
-                android:id="@+id/btnVoice"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_btn"
-                android:src="@drawable/ic_microphone"
-                android:contentDescription="@string/btn_voice"
+                android:contentDescription="@string/btn_share"
                 app:tint="@color/textIconBtn" />
+
+        </LinearLayout>
+
+        <!-- 채팅 콘텐츠 영역 -->
+        <LinearLayout
+            android:id="@+id/chatContent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- 메시지 RecyclerView — 첫 메시지 전까지 숨김 -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMessages"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:visibility="gone"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:clipToPadding="false" />
+
+            <!-- 환영 화면 — 초기 상태 -->
+            <LinearLayout
+                android:id="@+id/welcomeContent"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingStart="@dimen/screen_padding_h"
+                android:paddingEnd="@dimen/screen_padding_h">
+
+                <LinearLayout
+                    android:id="@+id/welcomeSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginBottom="40dp">
+
+                    <TextView
+                        android:id="@+id/tvWelcomeTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/welcome_title"
+                        style="@style/WelcomeTitle"
+                        android:layout_marginBottom="10dp" />
+
+                    <TextView
+                        android:id="@+id/tvWelcomeSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/welcome_subtitle"
+                        style="@style/WelcomeSubtitle" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/exampleList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/exampleItem1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_example_item"
+                        android:padding="15dp"
+                        android:layout_marginBottom="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_utensils"
+                            android:layout_marginEnd="10dp"
+                            app:tint="@color/iconBlue" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/example_1"
+                            style="@style/ExampleItemText" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/exampleItem2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_example_item"
+                        android:padding="15dp"
+                        android:layout_marginBottom="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_camera"
+                            android:layout_marginEnd="10dp"
+                            app:tint="@color/iconBlue" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/example_2"
+                            style="@style/ExampleItemText" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/exampleItem3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_example_item"
+                        android:padding="15dp"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_gift"
+                            android:layout_marginEnd="10dp"
+                            app:tint="@color/iconBlue" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/example_3"
+                            style="@style/ExampleItemText" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- FOOTER — Chat Input Bar               -->
+        <!-- ═══════════════════════════════════════ -->
+        <LinearLayout
+            android:id="@+id/footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/bgWhite"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp"
+            android:paddingTop="15dp"
+            android:paddingBottom="30dp">
+
+            <LinearLayout
+                android:id="@+id/chatBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_chat_bar"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp">
+
+                <ImageButton
+                    android:id="@+id/btnImageUpload"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:src="@drawable/ic_image"
+                    android:contentDescription="@string/btn_image_upload"
+                    app:tint="@color/textIconBtn" />
+
+                <EditText
+                    android:id="@+id/etChatInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="@string/input_hint"
+                    android:textColorHint="@color/textHint"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="15sp"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLines="4"
+                    android:imeOptions="actionSend"
+                    android:singleLine="false" />
+
+                <ImageButton
+                    android:id="@+id/btnSend"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:src="@drawable/ic_send"
+                    android:contentDescription="@string/btn_send"
+                    app:tint="@color/iconBlue" />
+
+                <ImageButton
+                    android:id="@+id/btnVoice"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:src="@drawable/ic_microphone"
+                    android:contentDescription="@string/btn_voice"
+                    app:tint="@color/textIconBtn" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
     </LinearLayout>
 
-</LinearLayout>
+    <!-- ═══════════════════════════════════════ -->
+    <!-- NAVIGATION DRAWER                      -->
+    <!-- ═══════════════════════════════════════ -->
+    <LinearLayout
+        android:id="@+id/navigationDrawer"
+        android:layout_width="@dimen/drawer_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:orientation="vertical"
+        android:background="@color/bgDrawer"
+        android:elevation="8dp">
+
+        <!-- 드로어 헤더 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="56dp"
+            android:paddingBottom="20dp">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@mipmap/ic_launcher"
+                android:layout_marginEnd="10dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/drawer_title"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/textDrawerHeader"
+                android:fontFamily="sans-serif-medium" />
+
+        </LinearLayout>
+
+        <!-- 새 채팅 버튼 -->
+        <LinearLayout
+            android:id="@+id/btnNewChat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_drawer_item"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="4dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_add"
+                android:layout_marginEnd="12dp"
+                app:tint="@color/textDrawerHistory" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/drawer_new_chat"
+                android:textSize="14sp"
+                android:textColor="@color/textDrawerHistory" />
+
+        </LinearLayout>
+
+        <!-- 구분선 -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/dividerColor"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp" />
+
+        <!-- 채팅 기록 레이블 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/drawer_history_label"
+            android:textSize="11sp"
+            android:textColor="@color/textSecondary"
+            android:textStyle="bold"
+            android:paddingStart="20dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp" />
+
+        <!-- 채팅 기록 목록 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvSessionHistory"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:scrollbars="none" />
+
+        <!-- 구분선 -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/dividerColor"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="4dp" />
+
+        <!-- 설정 버튼 -->
+        <LinearLayout
+            android:id="@+id/btnSettings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_drawer_item"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="2dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_settings"
+                android:layout_marginEnd="14dp"
+                app:tint="@color/textDrawerHistory" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/drawer_settings"
+                android:textSize="14sp"
+                android:textColor="@color/textDrawerHistory" />
+
+        </LinearLayout>
+
+        <!-- 로그아웃 버튼 (맨 아래) -->
+        <LinearLayout
+            android:id="@+id/btnLogout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_drawer_item"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="24dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_logout"
+                android:layout_marginEnd="14dp"
+                app:tint="@color/textDrawerLogout" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/drawer_logout"
+                android:textSize="14sp"
+                android:textColor="@color/textDrawerLogout" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.drawerlayout.widget.DrawerLayout>

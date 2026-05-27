@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.inhatc.guidance_project'
+    namespace 'com.inhatc.guidanceproject'
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.inhatc.guidance_project"
+        applicationId "com.inhatc.guidanceproject"
         minSdk 35
         targetSdk 36
         versionCode 1
@@ -20,15 +20,40 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
     buildTypes {
+        debug {
+            // 에뮬레이터 → 호스트 PC
+            buildConfigField "String", "BASE_URL", '"http://15.165.117.153/guidance/"'
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 실제 서버 주소로 교체
+            buildConfigField "String", "BASE_URL", '"http://15.165.117.153/guidance/"'
         }
     }
+    lint {
+        disable 'MissingTranslation'
+        disable 'ExtraTranslation'
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
+    }
+
+    // android-mail 라이브러리 중복 파일 충돌 방지
+    packaging {
+        resources.excludes += [
+            "META-INF/NOTICE.md",
+            "META-INF/LICENSE.md",
+            "META-INF/NOTICE",
+            "META-INF/LICENSE"
+        ]
     }
 }
 
@@ -45,6 +70,9 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:21.3.0'
     implementation "com.squareup.retrofit2:retrofit:2.9.0"
     implementation "com.squareup.retrofit2:converter-gson:2.9.0"
+    // 이메일 발송 (Gmail SMTP)
+    implementation 'com.sun.mail:android-mail:1.6.7'
+    implementation 'com.sun.mail:android-activation:1.6.7'
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core

@@ -13,7 +13,7 @@
 
     <!-- Welcome Title -->
     <style name="WelcomeTitle">
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">@dimen/welcome_title_text</item>
         <item name="android:textColor">@color/textPrimary</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
@@ -22,7 +22,7 @@
 
     <!-- Welcome Subtitle -->
     <style name="WelcomeSubtitle">
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">@dimen/welcome_subtitle_text</item>
         <item name="android:textColor">@color/textSecondary</item>
         <item name="android:gravity">center</item>
         <item name="android:fontFamily">sans-serif</item>
@@ -30,7 +30,7 @@
 
     <!-- Example Item Text -->
     <style name="ExampleItemText">
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">@dimen/example_item_text</item>
         <item name="android:textColor">@color/textExampleItem</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
