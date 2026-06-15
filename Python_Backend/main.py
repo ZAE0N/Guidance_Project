@@ -44,6 +44,7 @@ class ChatRequest(BaseModel):
     lat: Optional[float] = 37.5665     # 사용자 위치 (기본값: 서울 중심)
     lng: Optional[float] = 126.9780
     style: Optional[str] = "normal"   # concise / normal / detail / 직접입력 문자열
+    language: Optional[str] = None    # 앱 설정 언어 (Korean/English/Chinese/Japanese/Russian). None이면 사용자가 쓴 언어 따름
 
 
 class ChatResponse(BaseModel):
@@ -316,6 +317,19 @@ def ask_openai(body: ChatRequest):
     else:
         style_instruction = f"답변 스타일: {style}"
 
+    # 답변 언어 지시 (앱 설정 언어가 오면 그 언어로 강제, 없으면 사용자가 쓴 언어 따름)
+    LANG_NAMES = {
+        "korean": "한국어", "english": "영어(English)", "chinese": "중국어(中文)",
+        "japanese": "일본어(日本語)", "russian": "러시아어(Русский)",
+    }
+    lang_key = (body.language or "").strip().lower()
+    if lang_key in LANG_NAMES:
+        language_instruction = (
+            f"사용자가 어떤 언어로 질문하든, 답변은 반드시 {LANG_NAMES[lang_key]}로만 작성하세요."
+        )
+    else:
+        language_instruction = "사용자가 쓴 언어로 반드시 답변하세요."
+
     # 주변 실제 장소 목록 블록
     restaurants_block = ""
     if body.restaurants:
@@ -324,16 +338,18 @@ def ask_openai(body: ChatRequest):
             coord = f", lat:{r.lat:.4f},lng:{r.lng:.4f}" if r.lat is not None and r.lng is not None else ""
             lines.append(f"- {r.name} (평점: {r.rating:.1f}, 위치: {r.vicinity}{coord})")
         restaurants_block = (
-            "【주변 실제 장소 목록 (이름·좌표 포함)】\n"
+            "【추천 가능한 장소 목록 (이 목록에서만 선택)】\n"
             + "\n".join(lines[:20])
-            + "\n장소 추천 시 위 목록의 장소를 우선 선택하고 JSON에 해당 좌표를 사용하세요."
-            " 이미 추천한 곳을 제외하고 선택하되, 목록에 적합한 새 장소가 없으면 실제 존재하는 장소를 자유롭게 추천해도 됩니다.\n\n"
+            + "\n\n중요: 장소를 추천할 때는 반드시 위 목록에 있는 장소만, 표기된 이름 그대로 선택하세요.\n"
+            "목록에 없는 장소는 절대 추천하거나 JSON에 포함하지 마세요.\n"
+            "이미 추천한 곳은 제외하고, 추천할 장소가 부족하면 있는 만큼만 추천하세요.\n\n"
         )
 
     # 3) 통합 시스템 프롬프트
     base_prompt = (
         f"당신은 친근하고 위트 있는 AI 가이드 '길라잡이'입니다.\n"
-        f"한국의 궁궐·왕릉·문화유산·맛집을 안내하며, 사용자가 쓴 언어로 반드시 답변하세요.\n"
+        f"한국의 궁궐·왕릉·문화유산·맛집을 안내합니다.\n"
+        f"[답변 언어] {language_instruction}\n"
         f"[답변 스타일] {style_instruction}\n\n"
         f"사용자 현재 위치: 위도 {lat:.4f}, 경도 {lng:.4f}\n\n"
         + knowledge_block
@@ -360,6 +376,13 @@ def ask_openai(body: ChatRequest):
 
         "4. 추천 제외 장소: 서울역사박물관\n\n"
 
+        "4-1. 박물관 종류 제한 (서울 한정):\n"
+        "   박물관은 역사·문화·유물 관련 박물관만 추천하세요.\n"
+        "   (예: 국립중앙박물관, 국립민속박물관, 한성백제박물관 등)\n"
+        "   곤충·자연사·과학·예술·기타 역사와 무관한 박물관은 추천하거나 JSON에 포함하지 마세요.\n"
+        "   추천할 역사 박물관이 없으면: "
+        '"근처에 추천할 만한 역사 박물관을 찾지 못했어요 😊"\n\n'
+
         "5. 추천 답변 형식:\n"
         "   (자연스러운 인삿말 또는 추천 멘트)\n"
         "   1. 장소명 - 친근한 한 줄 설명\n"
@@ -370,15 +393,17 @@ def ask_openai(body: ChatRequest):
         "====================\n"
         "【JSON 출력 규칙】\n"
         "====================\n"
-        "아래 경우에는 반드시 답변 맨 끝에 JSON을 출력하세요:\n"
+        "장소를 한 곳이라도 언급하거나 추천하면, 답변 맨 끝에 반드시 JSON을 붙이세요. 예외는 없습니다.\n"
+        "추천 문장(1. 2. 3. 형식 포함)에 등장한 모든 장소는 빠짐없이 JSON의 places 배열에 포함해야 합니다.\n"
+        "특히 아래 경우에는 반드시 JSON을 출력하세요:\n"
         "  - 장소(맛집·박물관·궁궐·문화재·유적 등)를 추천할 때\n"
         "  - 사용자가 특정 장소의 위치·경로·탐방·안내를 요청할 때\n"
         "  - 여러 관광지·문화재를 소개하거나 탐방 코스를 안내할 때\n"
-        "단순 역사 설명, 일반 질문 답변, 장소가 없는 응답에는 JSON을 출력하지 마세요.\n\n"
+        "단순 역사 설명, 일반 질문 답변, 장소가 없는 응답에만 JSON을 생략하세요.\n\n"
         '형식: {"places":[{"name":"장소명","type":"restaurant","lat":37.1234,"lng":126.5678},'
         '{"name":"장소명2","type":"museum","lat":37.2345,"lng":126.6789}]}\n'
         "type 값: 맛집·식당 → restaurant / 박물관·기념관 → museum / 궁궐·문화재·왕릉 → heritage\n"
-        "lat·lng는 【주변 실제 장소 목록】에 제공된 좌표를 그대로 사용하세요. 목록에 없으면 실제 좌표를 사용하세요.\n"
+        "lat·lng는 【추천 가능한 장소 목록】에 제공된 좌표를 반드시 그대로 사용하세요. 목록에 없는 장소는 JSON에 넣지 마세요.\n"
         "코드블록(```)은 절대 사용하지 마세요.\n\n"
 
         "====================\n"
@@ -388,6 +413,15 @@ def ask_openai(body: ChatRequest):
         '  "저는 한국 문화유산 안내 전문이에요! 관련 질문을 해주세요 😊"\n'
         "욕설·비속어 포함 시:\n"
         '  "정중한 말씨로 대화해 주시면 더 즐겁게 안내할 수 있어요 😊"'
+
+         "====================\n"
+    "【대화 금지 수칙】\n"
+    "====================\n"
+    "1. 절대 사용자에게 'JSON', '데이터', '형식' 등의 기술적인 단어를 언급하지 마세요.\n"
+    "2. 'JSON으로 정리해 드릴게요' 또는 '아래 데이터를 참고하세요' 같은 말을 절대 하지 마세요.\n"
+    "3. JSON은 오로지 앱의 기능을 위한 것이며, 사용자는 그 존재를 몰라야 합니다.\n"
+    "4. 모든 답변은 마치 가이드가 옆에서 설명해 주듯 자연스러운 대화체로만 작성하세요.\n"
+    "5. 장소 안내가 끝난 뒤, 아무 말 없이 맨 마지막에 JSON만 붙이세요.\n"
     )
 
     response_type = "text"

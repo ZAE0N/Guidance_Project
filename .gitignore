@@ -13,3 +13,53 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Android build outputs
+/app/build
+*.apk
+*.aab
+*.ap_
+*.aar
+*.dex
+*.class
+
+# Signing / secrets (서명 키, 비밀키 절대 커밋 금지)
+*.keystore
+*.jks
+keystore.properties
+secrets.properties
+google-services.json
+*.env
+.env
+
+# IntelliJ / Android Studio
+*.iml
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+.idea/deploymentTargetSelector.xml
+.idea/deploymentTargetDropDown.xml
+.idea/deviceManager.xml
+.idea/gradle.xml
+.idea/misc.xml
+.idea/jarRepositories.xml
+.idea/*.local.xml
+
+# Kotlin / Gradle
+.kotlin
+.gradle/
+
+# Logs / temp
+*.log
+*.tmp
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 강의 자료 / 문서 (저장소에 불필요)
+*.pdf

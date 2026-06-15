@@ -217,6 +217,42 @@
             android:paddingTop="15dp"
             android:paddingBottom="30dp">
 
+            <!-- 이미지 미리보기 영역 — 이미지 선택 후 표시 -->
+            <LinearLayout
+                android:id="@+id/imagePreviewBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone"
+                android:layout_marginBottom="8dp">
+
+                <FrameLayout
+                    android:layout_width="72dp"
+                    android:layout_height="72dp">
+
+                    <ImageView
+                        android:id="@+id/ivImagePreview"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:scaleType="centerCrop"
+                        android:background="@drawable/bg_example_item" />
+
+                    <ImageButton
+                        android:id="@+id/btnClearImage"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="top|end"
+                        android:background="#CC000000"
+                        android:src="@drawable/ic_close"
+                        android:contentDescription="이미지 제거"
+                        android:padding="3dp"
+                        app:tint="@android:color/white" />
+
+                </FrameLayout>
+
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/chatBar"
                 android:layout_width="match_parent"

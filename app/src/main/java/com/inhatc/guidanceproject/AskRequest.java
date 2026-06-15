@@ -17,6 +17,7 @@ public class AskRequest {
     public double lat;
     public double lng;
     public String style;
+    public String language;   // 앱 설정 언어 → 챗봇 응답 언어 강제 (null이면 입력 언어 따름)
 
     public AskRequest(String userId, String message, List<HistoryMessage> history,
                       String sessionId, double lat, double lng, String style) {
