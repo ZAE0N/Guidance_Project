@@ -85,7 +85,7 @@ public class MapLogicActivity extends BaseActivity implements OnMapReadyCallback
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_maplogic);
 
-        placeCard  = findViewById(R.id.restaurant_card);
+        placeCard  = findViewById(R.id.place_card);
         tvName     = findViewById(R.id.tv_name);
         tvCategory = findViewById(R.id.tv_category);
         tvAddress  = findViewById(R.id.tv_address);

@@ -15,6 +15,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -82,6 +83,7 @@ public class ChattingActivity extends BaseActivity {
     private static final String PREF_CAM_ASKED = "perm_cam_asked";
 
     private Uri cameraImageUri;
+    private Uri pendingImageUri;
     private SharedPreferences prefs;
 
     private FusedLocationProviderClient locationClient;
@@ -98,6 +100,8 @@ public class ChattingActivity extends BaseActivity {
     private ImageButton  btnImageUpload;
     private ImageButton  btnVoice;
     private ImageButton  btnShare;
+    private LinearLayout imagePreviewBar;
+    private ImageView    ivImagePreview;
     private LinearLayout exampleItem1;
     private LinearLayout exampleItem2;
     private LinearLayout exampleItem3;
@@ -114,13 +118,13 @@ public class ChattingActivity extends BaseActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Uri imageUri = result.getData().getData();
-                    if (imageUri != null) sendImageMessage(imageUri);
+                    if (imageUri != null) showImagePreview(imageUri);
                 }
             });
 
     private final ActivityResultLauncher<Uri> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
-                if (success && cameraImageUri != null) sendImageMessage(cameraImageUri);
+                if (success && cameraImageUri != null) showImagePreview(cameraImageUri);
             });
 
     // 마이크 권한 요청 결과
@@ -241,6 +245,9 @@ public class ChattingActivity extends BaseActivity {
         btnImageUpload    = findViewById(R.id.btnImageUpload);
         btnVoice          = findViewById(R.id.btnVoice);
         btnShare          = findViewById(R.id.btnShare);
+        imagePreviewBar   = findViewById(R.id.imagePreviewBar);
+        ivImagePreview    = findViewById(R.id.ivImagePreview);
+        findViewById(R.id.btnClearImage).setOnClickListener(v -> clearImagePreview());
         exampleItem1      = findViewById(R.id.exampleItem1);
         exampleItem2      = findViewById(R.id.exampleItem2);
         exampleItem3      = findViewById(R.id.exampleItem3);
@@ -644,6 +651,12 @@ public class ChattingActivity extends BaseActivity {
     }
 
     private void sendMessage() {
+        if (pendingImageUri != null) {
+            Uri uri = pendingImageUri;
+            clearImagePreview();
+            sendImageMessage(uri);
+            return;
+        }
         String message = etChatInput.getText().toString().trim();
         if (TextUtils.isEmpty(message)) return;
 
@@ -828,6 +841,22 @@ public class ChattingActivity extends BaseActivity {
     }
 
     // ─── 이미지 메시지 전송 ────────────────────────────────────────────────────
+    // ─── 이미지 미리보기 ─────────────────────────────────────────────────────────
+    private void showImagePreview(Uri imageUri) {
+        pendingImageUri = imageUri;
+        ivImagePreview.setImageURI(imageUri);
+        imagePreviewBar.setVisibility(View.VISIBLE);
+        etChatInput.setHint("이미지에 대해 질문하세요...");
+        etChatInput.requestFocus();
+    }
+
+    private void clearImagePreview() {
+        pendingImageUri = null;
+        ivImagePreview.setImageURI(null);
+        imagePreviewBar.setVisibility(View.GONE);
+        etChatInput.setHint(getString(R.string.input_hint));
+    }
+
     private void sendImageMessage(Uri imageUri) {
         String userText  = etChatInput.getText().toString().trim();
         String apiPrompt = userText.isEmpty() ? "이 이미지에 대해 설명해주세요." : userText;
