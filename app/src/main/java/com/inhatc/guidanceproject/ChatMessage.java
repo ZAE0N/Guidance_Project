@@ -1,17 +1,35 @@
 package com.inhatc.guidanceproject;
 
 public class ChatMessage {
-    private String content;
-    private boolean isUser;
-    private String gptJson; // null이면 지도 버튼 없음
 
-    public ChatMessage(String content, boolean isUser, String gptJson) {
-        this.content = content;
-        this.isUser = isUser;
-        this.gptJson = gptJson;
+    public static final int TYPE_USER = 0;
+    public static final int TYPE_AI   = 1;
+
+    private final String text;
+    private final int    type;
+    private final String imageUri;
+
+    public ChatMessage(String text, int type) {
+        this.text     = text;
+        this.type     = type;
+        this.imageUri = null;
     }
 
-    public String getContent() { return content; }
-    public boolean isUser() { return isUser; }
-    public String getGptJson() { return gptJson; }
+    public ChatMessage(String text, int type, String imageUri) {
+        this.text     = text;
+        this.type     = type;
+        this.imageUri = imageUri;
+    }
+
+    private String gptJson;
+
+    public String  getText()     { return text; }
+    public int     getType()     { return type; }
+    public String  getImageUri() { return imageUri; }
+    public boolean hasImage()    { return imageUri != null; }
+
+    public void    setGptJson(String gptJson) { this.gptJson = gptJson; }
+    public String  getGptJson()               { return gptJson; }
+    public boolean hasMapData()               { return gptJson != null; }
 }
+

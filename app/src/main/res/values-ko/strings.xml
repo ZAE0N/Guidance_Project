@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">길라잡이</string>
+    <string name="welcome_title">안녕하세요! 무엇을 도와드릴까요?</string>
+    <string name="welcome_subtitle">사진을 올리거나 장소에 대해 질문해보세요.</string>
+    <string name="example_1">주변 식당 추천해줘</string>
+    <string name="example_2">사진 속 이 장소는 어디야?</string>
+    <string name="example_3">기념품 가게 찾아줘</string>
+    <string name="input_hint">메시지를 입력하세요...</string>
+    <string name="btn_image_upload">이미지 업로드</string>
+    <string name="btn_send">전송</string>
+    <string name="btn_voice">음성 입력</string>
+    <string name="btn_hamburger">메뉴 열기</string>
+    <string name="btn_share">공유</string>
+    <string name="share_title">대화 공유</string>
+    <string name="drawer_title">길라잡이</string>
+    <string name="drawer_new_chat">새 채팅</string>
+    <string name="drawer_history_label">대화 기록</string>
+    <string name="drawer_settings">설정</string>
+    <string name="drawer_logout">로그아웃</string>
+    <string name="settings_title">설정</string>
+    <string name="settings_section_account">계정</string>
+    <string name="settings_email_label">이메일</string>
+    <string name="settings_section_display">화면</string>
+    <string name="settings_theme_label">테마</string>
+    <string name="settings_font_size_label">글자 크기</string>
+    <string name="settings_section_language">언어</string>
+    <string name="settings_language_label">기본 언어</string>
+    <string name="settings_section_notification">알림</string>
+    <string name="settings_notification_label">알림 받기</string>
+    <string name="settings_section_about">앱 정보</string>
+    <string name="settings_version_label">버전</string>
+    <string name="settings_feedback_label">피드백 보내기</string>
+    <string name="settings_privacy_label">개인정보처리방침</string>
+    <string name="font_small">작게</string>
+    <string name="font_medium">보통</string>
+    <string name="font_large">크게</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="settings_section_tts">TTS</string>
+    <string name="settings_tts_speed_label">읽기 속도</string>
+    <string name="settings_tts_voice_label">TTS 음성</string>
+    <string name="tts_slow">느리게</string>
+    <string name="tts_normal">보통</string>
+    <string name="tts_fast">빠르게</string>
+</resources>

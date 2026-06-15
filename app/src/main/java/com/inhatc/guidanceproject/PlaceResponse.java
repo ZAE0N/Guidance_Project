@@ -4,6 +4,7 @@ import java.util.List;
 
 public class PlaceResponse {
 
+    public String      status;
     public List<Result> results;
 
     public static class Result {

@@ -1,0 +1,26 @@
+<resources>
+    <!-- Screen padding (sw360dp: standard phones) -->
+    <dimen name="screen_padding_h">24dp</dimen>
+    <dimen name="screen_padding_top">16dp</dimen>
+    <dimen name="screen_padding_bottom">32dp</dimen>
+
+    <!-- Login logo -->
+    <dimen name="login_logo_size">180dp</dimen>
+    <dimen name="login_logo_margin_top">24dp</dimen>
+
+    <!-- Form elements -->
+    <dimen name="input_height">56dp</dimen>
+    <dimen name="button_height">56dp</dimen>
+    <dimen name="spacing_fields">16dp</dimen>
+    <dimen name="spacing_section">24dp</dimen>
+
+    <!-- Chat screen -->
+    <dimen name="chat_header_top">12dp</dimen>
+    <dimen name="drawer_width">280dp</dimen>
+
+    <!-- Text sizes -->
+    <dimen name="text_screen_title">24sp</dimen>
+    <dimen name="welcome_title_text">22sp</dimen>
+    <dimen name="welcome_subtitle_text">14sp</dimen>
+    <dimen name="example_item_text">14sp</dimen>
+</resources>

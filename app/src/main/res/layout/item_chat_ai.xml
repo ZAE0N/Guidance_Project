@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="top"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <!-- AI 아바타 -->
+    <TextView
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:background="@drawable/bg_ai_avatar"
+        android:text="G"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="2dp" />
+
+    <!-- 말풍선 + 버튼 영역 -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvMessageText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ai_bubble"
+            android:textColor="@color/textAiBubble"
+            android:textSize="15sp"
+            android:lineSpacingExtra="2dp"
+            android:padding="12dp"
+            android:maxWidth="260dp" />
+
+        <!-- TTS 버튼 -->
+        <ImageButton
+            android:id="@+id/btnTts"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_icon_btn"
+            android:src="@drawable/ic_volume_up"
+            android:contentDescription="읽어주기"
+            android:padding="4dp"
+            app:tint="@color/textSecondary" />
+
+        <!-- 지도 보기 버튼 (별도 행) -->
+        <Button
+            android:id="@+id/btnShowMap"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="📍 지도에서 보기"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:background="@drawable/bg_rounded_button"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</LinearLayout>

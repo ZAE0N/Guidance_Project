@@ -25,5 +25,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GuidanceProject"
+rootProject.name = "Guidance_Project"
 include ':app'
