@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 강조 테두리가 있는 원형 아이콘 버튼 (햄버거·공유 등 눈에 잘 띄게) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/rippleColor">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/inputSurface" />
+            <stroke
+                android:width="1.5dp"
+                android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+</ripple>

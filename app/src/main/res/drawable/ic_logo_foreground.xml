@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 적응형 런처 아이콘 전경: 전통 문양(투명 여백 제거본)을 먹빛으로, 안전영역 가득 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="66dp"
+        android:height="66dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/korea_pattern_logo"
+            android:gravity="fill"
+            android:tint="#5E3C1A" />
+    </item>
+</layer-list>

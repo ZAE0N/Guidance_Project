@@ -72,7 +72,11 @@ Guidance_Project/                        ← Android 앱 (Java)
    ├─ layout/    activity_*(login·sign_up·find/reset_password·chatting·
    │             maplogic·settings·main), item_chat(_ai/_user), item_session,
    │             spinner_*
-   └─ drawable/  ic_*(아이콘), bg_*(배경·버튼 스타일)
+   ├─ drawable/  ic_*(아이콘), bg_*(배경·버튼 스타일)  +drawable-night(다크)
+   ├─ values/    strings·colors·themes·styles·dimens
+   ├─ values-ko/ja/zh/ru/   다국어 문자열(영어는 기본 values 폴백)
+   ├─ values-night/         다크 테마 색상·테마
+   └─ values-sw360dp/sw480dp/  화면폭별 반응형 치수
 
 C:\LLM_Project\Guidance_Project           ← FastAPI 백엔드 (Python 3.12, 별도 저장소)
    ├─ main.py          FastAPI 앱 본체 — 전체 엔드포인트 정의
@@ -375,3 +379,4 @@ sudo journalctl -u guidance -f      # 실시간 로그
 * **2026-05-21:** 햄버거 메뉴 구현, 로그아웃, 설정 구현, RAG 기술 구현
 * **2026-05-22:** 앱 로고 수정, 채팅 CRUD, 모든 컴포넌트 위치 조정 및 반응형 UI 구현
 * **2026-06-16:** README 문서화 정비, 챗봇 응답 언어 ↔ 앱 설정 언어 연동(앱·백엔드 수정 후 EC2 배포·검증), 백엔드 GitHub 사본 병합
+* **(미커밋)** 패키지명 `guidance_project` → `guidanceproject` 전면 리네임, UI 전면 개편(신규 로고·아이콘·말풍선·레이아웃), 다국어 4종(`values-ko/ja/zh/ru`)·반응형(`sw360dp/sw480dp`)·다크테마(`values-night`) 리소스 추가 — 작업 트리에만 존재(마지막 커밋 2026-05-13 이후)

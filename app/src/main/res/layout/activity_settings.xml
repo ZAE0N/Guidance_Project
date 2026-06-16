@@ -227,6 +227,58 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginEnd="20dp" />
 
+            <!-- 강조색 -->
+            <LinearLayout
+                android:id="@+id/rowAccent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_accent_label"
+                    android:textSize="15sp"
+                    android:textColor="@color/textPrimary" />
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:background="@drawable/bg_accent_swatch" />
+
+                <TextView
+                    android:id="@+id/tvAccentValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:textColor="@color/textSecondary"
+                    android:layout_marginStart="8dp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:layout_marginStart="6dp"
+                    app:tint="@color/textSecondary" />
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/dividerColor"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp" />
+
             <!-- ══════════════════════════════════ -->
             <!-- 언어                               -->
             <!-- ══════════════════════════════════ -->

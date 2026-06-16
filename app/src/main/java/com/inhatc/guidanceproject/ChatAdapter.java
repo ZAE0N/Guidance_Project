@@ -139,7 +139,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         void updateTtsIcon(boolean playing) {
             int color = playing
-                    ? ContextCompat.getColor(btnTts.getContext(), R.color.iconBlue)
+                    ? BaseActivity.themeColor(btnTts.getContext(), androidx.appcompat.R.attr.colorPrimary)
                     : ContextCompat.getColor(btnTts.getContext(), R.color.textSecondary);
             btnTts.setColorFilter(color);
         }

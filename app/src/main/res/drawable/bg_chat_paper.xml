@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 채팅 배경: 한지 위에 반투명 스크림을 덮어 텍스처를 살짝 흐리게(가독성↑) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_paper" />
+    <item android:drawable="@color/paperScrim" />
+</layer-list>

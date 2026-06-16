@@ -21,6 +21,12 @@ public class SettingsActivity extends BaseActivity {
     static final String KEY_AI_STYLE        = "ai_style";
     static final String KEY_AI_STYLE_CUSTOM = "ai_style_custom";
 
+    static final String KEY_ACCENT       = "accent_color";
+    static final String ACCENT_AMBER     = "amber";
+    static final String ACCENT_TEAL      = "teal";
+    static final String ACCENT_VERMILION = "vermilion";
+    static final String ACCENT_BLUE      = "blue";
+
     static final String STYLE_CONCISE = "concise";
     static final String STYLE_NORMAL  = "normal";
     static final String STYLE_DETAIL  = "detail";
@@ -41,6 +47,7 @@ public class SettingsActivity extends BaseActivity {
 
     private TextView tvEmailValue;
     private TextView tvThemeValue;
+    private TextView tvAccentValue;
     private TextView tvFontSizeValue;
     private TextView tvLanguageValue;
     private TextView tvTtsSpeedValue;
@@ -63,6 +70,7 @@ public class SettingsActivity extends BaseActivity {
     private void bindViews() {
         tvEmailValue       = findViewById(R.id.tvEmailValue);
         tvThemeValue       = findViewById(R.id.tvThemeValue);
+        tvAccentValue      = findViewById(R.id.tvAccentValue);
         tvFontSizeValue    = findViewById(R.id.tvFontSizeValue);
         tvLanguageValue    = findViewById(R.id.tvLanguageValue);
         tvTtsSpeedValue = findViewById(R.id.tvTtsSpeedValue);
@@ -76,6 +84,8 @@ public class SettingsActivity extends BaseActivity {
 
         boolean isDark = prefs.getBoolean(GuidanceApplication.KEY_DARK_MODE, false);
         tvThemeValue.setText(isDark ? getString(R.string.theme_dark) : getString(R.string.theme_light));
+
+        tvAccentValue.setText(accentToLabel(prefs.getString(KEY_ACCENT, ACCENT_AMBER)));
 
         tvFontSizeValue.setText(fontKeyToLabel(prefs.getString(KEY_FONT_SIZE, FONT_MEDIUM)));
 
@@ -108,6 +118,29 @@ public class SettingsActivity extends BaseActivity {
                                         : AppCompatDelegate.MODE_NIGHT_NO);
                         tvThemeValue.setText(themes[which]);
                         dialog.dismiss();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        });
+
+        // 강조색 선택
+        findViewById(R.id.rowAccent).setOnClickListener(v -> {
+            String current = prefs.getString(KEY_ACCENT, ACCENT_AMBER);
+            String[] labels = {
+                    getString(R.string.accent_amber),
+                    getString(R.string.accent_teal),
+                    getString(R.string.accent_vermilion),
+                    getString(R.string.accent_blue)
+            };
+            String[] keys   = {ACCENT_AMBER, ACCENT_TEAL, ACCENT_VERMILION, ACCENT_BLUE};
+            int idx = accentToIndex(current);
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_accent_label)
+                    .setSingleChoiceItems(labels, idx, (dialog, which) -> {
+                        prefs.edit().putString(KEY_ACCENT, keys[which]).apply();
+                        settingsChanged = true;
+                        dialog.dismiss();
+                        recreate();
                     })
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
@@ -228,6 +261,24 @@ public class SettingsActivity extends BaseActivity {
                                 + "문의: feedback@guidance.app")
                         .setPositiveButton(android.R.string.ok, null)
                         .show());
+    }
+
+    private String accentToLabel(String key) {
+        switch (key) {
+            case ACCENT_TEAL:      return getString(R.string.accent_teal);
+            case ACCENT_VERMILION: return getString(R.string.accent_vermilion);
+            case ACCENT_BLUE:      return getString(R.string.accent_blue);
+            default:               return getString(R.string.accent_amber);
+        }
+    }
+
+    private int accentToIndex(String key) {
+        switch (key) {
+            case ACCENT_TEAL:      return 1;
+            case ACCENT_VERMILION: return 2;
+            case ACCENT_BLUE:      return 3;
+            default:               return 0;
+        }
     }
 
     private String fontKeyToLabel(String key) {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 테마 아이콘(모노크롬)용: 시스템이 알파 기준으로 색을 입힘 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="66dp"
+        android:height="66dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/korea_pattern_logo"
+            android:gravity="fill" />
+    </item>
+</layer-list>

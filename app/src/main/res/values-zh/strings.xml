@@ -29,6 +29,11 @@
     <string name="settings_version_label">版本</string>
     <string name="settings_feedback_label">发送反馈</string>
     <string name="settings_privacy_label">隐私政策</string>
+    <string name="settings_accent_label">强调色</string>
+    <string name="accent_amber">琥珀色</string>
+    <string name="accent_teal">青绿色</string>
+    <string name="accent_vermilion">朱红色</string>
+    <string name="accent_blue">蓝色</string>
     <string name="font_small">小</string>
     <string name="font_medium">中</string>
     <string name="font_large">大</string>

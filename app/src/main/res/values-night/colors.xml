@@ -5,7 +5,7 @@
     <color name="bgWhite">#1E1E1E</color>
     <color name="bgChatBar">#2C2C2C</color>
     <color name="bgExampleItem">#2A2A2A</color>
-    <color name="bgExampleItemHover">#1A3A5C</color>
+    <color name="bgExampleItemHover">#3A3122</color>
     <color name="bgLangBtn">#2C2C2C</color>
     <color name="bgDrawer">#1A1A1A</color>
     <color name="bgDrawerItemPressed">#2C2C2C</color>
@@ -21,16 +21,31 @@
     <color name="textDrawerLogout">#FF6B6B</color>
     <!--  Border Colors  -->
     <color name="borderLight">#333333</color>
-    <color name="borderBlue">#4A9EFF</color>
+    <color name="borderBlue">#E9A85C</color>
     <color name="dividerColor">#333333</color>
     <!--  Icon Colors  -->
-    <color name="iconBlue">#4A9EFF</color>
+    <color name="iconBlue">#E9A85C</color>
     <!--  Chat Bubble Colors  -->
-    <color name="bgUserBubble">#1A6BC4</color>
+    <color name="bgUserBubble">#B5732A</color>
     <color name="bgAiBubble">#2C2C2C</color>
     <color name="textUserBubble">#FFFFFF</color>
     <color name="textAiBubble">#E8E8E8</color>
     <!--  Shadow / Overlay  -->
     <color name="shadowColor">#33000000</color>
     <color name="rippleColor">#1AFFFFFF</color>
+    <!--  한지 배경 / 일러스트  -->
+    <color name="paperBar">#1D1C1F</color>
+    <color name="castleTint">#CFC2A8</color>
+    <!--  입력창 / 카드 표면 (한지 위 대비 확보)  -->
+    <color name="inputSurface">#2B2722</color>
+    <color name="inputStroke">#4A443B</color>
+    <!--  채팅 한지 위에 덮는 스크림(텍스처 살짝 흐리게) / 환영 문구 패널  -->
+    <color name="paperScrim">#591D1C1F</color>
+    <color name="welcomePanel">#E6242019</color>
+
+    <!--  선택형 강조색 (다크) — 어두운 배경에서 잘 보이게 밝은 톤, 글자는 어둡게  -->
+    <color name="accent_amber">#E9A85C</color>      <color name="on_accent_amber">#3A2410</color>
+    <color name="accent_teal">#3FC9B0</color>       <color name="on_accent_teal">#06302A</color>
+    <color name="accent_vermilion">#FF7A63</color>  <color name="on_accent_vermilion">#3A0E06</color>
+    <color name="accent_blue">#6F9CF0</color>       <color name="on_accent_blue">#0A1A3A</color>
 </resources>

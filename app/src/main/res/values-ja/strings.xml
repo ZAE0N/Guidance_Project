@@ -29,6 +29,11 @@
     <string name="settings_version_label">バージョン</string>
     <string name="settings_feedback_label">フィードバック</string>
     <string name="settings_privacy_label">プライバシーポリシー</string>
+    <string name="settings_accent_label">アクセントカラー</string>
+    <string name="accent_amber">琥珀色</string>
+    <string name="accent_teal">青緑</string>
+    <string name="accent_vermilion">朱色</string>
+    <string name="accent_blue">青</string>
     <string name="font_small">小</string>
     <string name="font_medium">中</string>
     <string name="font_large">大</string>

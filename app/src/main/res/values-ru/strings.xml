@@ -29,6 +29,11 @@
     <string name="settings_version_label">Версия</string>
     <string name="settings_feedback_label">Отправить отзыв</string>
     <string name="settings_privacy_label">Политика конфиденциальности</string>
+    <string name="settings_accent_label">Акцент</string>
+    <string name="accent_amber">Янтарный</string>
+    <string name="accent_teal">Бирюзовый</string>
+    <string name="accent_vermilion">Алый</string>
+    <string name="accent_blue">Синий</string>
     <string name="font_small">Маленький</string>
     <string name="font_medium">Средний</string>
     <string name="font_large">Большой</string>

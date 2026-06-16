@@ -32,6 +32,11 @@
     <string name="settings_version_label">버전</string>
     <string name="settings_feedback_label">피드백 보내기</string>
     <string name="settings_privacy_label">개인정보처리방침</string>
+    <string name="settings_accent_label">강조색</string>
+    <string name="accent_amber">호박</string>
+    <string name="accent_teal">청록</string>
+    <string name="accent_vermilion">다홍</string>
+    <string name="accent_blue">청색</string>
     <string name="font_small">작게</string>
     <string name="font_medium">보통</string>
     <string name="font_large">크게</string>

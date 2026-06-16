@@ -20,7 +20,7 @@
 
     <!-- Text sizes -->
     <dimen name="text_screen_title">24sp</dimen>
-    <dimen name="welcome_title_text">22sp</dimen>
-    <dimen name="welcome_subtitle_text">14sp</dimen>
+    <dimen name="welcome_title_text">27sp</dimen>
+    <dimen name="welcome_subtitle_text">16sp</dimen>
     <dimen name="example_item_text">14sp</dimen>
 </resources>

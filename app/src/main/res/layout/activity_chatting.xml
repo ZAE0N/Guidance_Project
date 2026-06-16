@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@color/bgWhite"
+        android:background="@drawable/bg_chat_paper"
         android:fitsSystemWindows="true">
 
         <!-- Header -->
@@ -29,16 +29,16 @@
             android:paddingEnd="20dp"
             android:paddingTop="@dimen/chat_header_top"
             android:paddingBottom="10dp"
-            android:background="@color/bgWhite">
+            android:background="@android:color/transparent">
 
             <ImageButton
                 android:id="@+id/btnHamburger"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_btn"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_icon_btn_outlined"
                 android:src="@drawable/ic_menu"
                 android:contentDescription="@string/btn_hamburger"
-                app:tint="@color/textIconBtn" />
+                app:tint="?attr/colorPrimary" />
 
             <View
                 android:layout_width="0dp"
@@ -47,21 +47,40 @@
 
             <ImageButton
                 android:id="@+id/btnShare"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_btn"
-                android:src="@drawable/ic_send"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_icon_btn_outlined"
+                android:src="@drawable/ic_share"
                 android:contentDescription="@string/btn_share"
-                app:tint="@color/textIconBtn" />
+                app:tint="?attr/colorPrimary" />
 
         </LinearLayout>
 
-        <!-- 채팅 콘텐츠 영역 -->
+        <!-- 채팅 콘텐츠 영역 (한지 배경 + 경복궁 선화 워터마크) -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/ivChatWatermark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginStart="24dp"
+                android:layout_marginEnd="24dp"
+                android:layout_marginBottom="24dp"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/castle"
+                android:alpha="0.25"
+                android:contentDescription="@null"
+                app:tint="@color/castleTint" />
+
         <LinearLayout
             android:id="@+id/chatContent"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
             android:orientation="vertical">
 
             <!-- 메시지 RecyclerView — 첫 메시지 전까지 숨김 -->
@@ -92,116 +111,47 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:background="@drawable/bg_welcome_panel"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:paddingTop="24dp"
+                    android:paddingBottom="24dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_marginBottom="40dp">
 
                     <TextView
                         android:id="@+id/tvWelcomeTitle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_title"
                         style="@style/WelcomeTitle"
-                        android:layout_marginBottom="10dp" />
+                        android:gravity="center"
+                        android:textAlignment="center"
+                        android:breakStrategy="balanced"
+                        android:hyphenationFrequency="none"
+                        android:lineSpacingMultiplier="1.15"
+                        android:layout_marginBottom="12dp" />
 
                     <TextView
                         android:id="@+id/tvWelcomeSubtitle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_subtitle"
-                        style="@style/WelcomeSubtitle" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/exampleList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:id="@+id/exampleItem1"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_example_item"
-                        android:padding="15dp"
-                        android:layout_marginBottom="12dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_utensils"
-                            android:layout_marginEnd="10dp"
-                            app:tint="@color/iconBlue" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/example_1"
-                            style="@style/ExampleItemText" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/exampleItem2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_example_item"
-                        android:padding="15dp"
-                        android:layout_marginBottom="12dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_camera"
-                            android:layout_marginEnd="10dp"
-                            app:tint="@color/iconBlue" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/example_2"
-                            style="@style/ExampleItemText" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/exampleItem3"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_example_item"
-                        android:padding="15dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@drawable/ic_gift"
-                            android:layout_marginEnd="10dp"
-                            app:tint="@color/iconBlue" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/example_3"
-                            style="@style/ExampleItemText" />
-
-                    </LinearLayout>
+                        style="@style/WelcomeSubtitle"
+                        android:gravity="center"
+                        android:textAlignment="center"
+                        android:breakStrategy="balanced"
+                        android:hyphenationFrequency="none"
+                        android:lineSpacingMultiplier="1.3" />
 
                 </LinearLayout>
 
             </LinearLayout>
 
         </LinearLayout>
+
+        </FrameLayout>
 
         <!-- ═══════════════════════════════════════ -->
         <!-- FOOTER — Chat Input Bar               -->
@@ -211,7 +161,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@color/bgWhite"
+            android:background="@android:color/transparent"
             android:paddingStart="15dp"
             android:paddingEnd="15dp"
             android:paddingTop="15dp"
@@ -300,7 +250,7 @@
                     android:background="@drawable/bg_icon_btn"
                     android:src="@drawable/ic_send"
                     android:contentDescription="@string/btn_send"
-                    app:tint="@color/iconBlue" />
+                    app:tint="?attr/colorPrimary" />
 
                 <ImageButton
                     android:id="@+id/btnVoice"
@@ -343,8 +293,9 @@
             <ImageView
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:src="@mipmap/ic_launcher"
-                android:layout_marginEnd="10dp" />
+                android:src="@drawable/korea_pattern"
+                android:layout_marginEnd="10dp"
+                app:tint="@color/castleTint" />
 
             <TextView
                 android:layout_width="wrap_content"

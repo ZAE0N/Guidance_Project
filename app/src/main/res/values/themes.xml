@@ -1,10 +1,34 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Guidance_Project" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#1E8AFF</item>
+        <item name="colorPrimary">@color/accent_amber</item>
+        <item name="colorOnPrimary">@color/on_accent_amber</item>
+        <!-- 한지(밝은) 배경에 맞춘 시스템 바: 어두운 아이콘 -->
+        <item name="android:statusBarColor">@color/paperBar</item>
+        <item name="android:navigationBarColor">@color/paperBar</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
 
     <style name="Theme.Guidance_Project" parent="Base.Theme.Guidance_Project" />
+
+    <!-- 설정에서 선택하는 강조색 오버레이 (BaseActivity에서 적용). @color는 DayNight 대응 -->
+    <style name="Accent.Amber" parent="">
+        <item name="colorPrimary">@color/accent_amber</item>
+        <item name="colorOnPrimary">@color/on_accent_amber</item>
+    </style>
+    <style name="Accent.Teal" parent="">
+        <item name="colorPrimary">@color/accent_teal</item>
+        <item name="colorOnPrimary">@color/on_accent_teal</item>
+    </style>
+    <style name="Accent.Vermilion" parent="">
+        <item name="colorPrimary">@color/accent_vermilion</item>
+        <item name="colorOnPrimary">@color/on_accent_vermilion</item>
+    </style>
+    <style name="Accent.Blue" parent="">
+        <item name="colorPrimary">@color/accent_blue</item>
+        <item name="colorOnPrimary">@color/on_accent_blue</item>
+    </style>
 
     <style name="RoundedAlertDialog" parent="Theme.MaterialComponents.Light.Dialog.Alert">
         <!-- 다이얼로그 배경을 둥근 카드로 -->

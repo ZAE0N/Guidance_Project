@@ -102,9 +102,6 @@ public class ChattingActivity extends BaseActivity {
     private ImageButton  btnShare;
     private LinearLayout imagePreviewBar;
     private ImageView    ivImagePreview;
-    private LinearLayout exampleItem1;
-    private LinearLayout exampleItem2;
-    private LinearLayout exampleItem3;
 
     private ChatAdapter    chatAdapter;
     private SessionAdapter sessionAdapter;
@@ -202,7 +199,6 @@ public class ChattingActivity extends BaseActivity {
         setupHamburgerButton();
         setupDrawer();
         setupShareButton();
-        setupExampleItems();
         setupChatRecyclerView();
         setupSendButton();
         setupImageUploadButton();
@@ -248,9 +244,6 @@ public class ChattingActivity extends BaseActivity {
         imagePreviewBar   = findViewById(R.id.imagePreviewBar);
         ivImagePreview    = findViewById(R.id.ivImagePreview);
         findViewById(R.id.btnClearImage).setOnClickListener(v -> clearImagePreview());
-        exampleItem1      = findViewById(R.id.exampleItem1);
-        exampleItem2      = findViewById(R.id.exampleItem2);
-        exampleItem3      = findViewById(R.id.exampleItem3);
     }
 
     // ─── 햄버거 버튼 ────────────────────────────────────────────────────────────
@@ -630,19 +623,6 @@ public class ChattingActivity extends BaseActivity {
     private void resetTtsState(int position) {
         currentSpeakingPosition = -1;
         if (position >= 0) chatAdapter.notifyItemChanged(position);
-    }
-
-    // ─── 예시 항목 클릭 ──────────────────────────────────────────────────────────
-    private void setupExampleItems() {
-        exampleItem1.setOnClickListener(v -> onExampleClicked(getString(R.string.example_1)));
-        exampleItem2.setOnClickListener(v -> onExampleClicked(getString(R.string.example_2)));
-        exampleItem3.setOnClickListener(v -> onExampleClicked(getString(R.string.example_3)));
-    }
-
-    private void onExampleClicked(String text) {
-        etChatInput.setText(text);
-        etChatInput.setSelection(text.length());
-        etChatInput.requestFocus();
     }
 
     // ─── 메시지 전송 ─────────────────────────────────────────────────────────────
