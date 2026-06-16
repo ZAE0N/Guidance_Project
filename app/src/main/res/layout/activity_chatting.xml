@@ -46,6 +46,16 @@
                 android:layout_weight="1" />
 
             <ImageButton
+                android:id="@+id/btnUserGuide"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_icon_btn_outlined"
+                android:src="@drawable/ic_help"
+                android:contentDescription="@string/btn_user_guide"
+                app:tint="?attr/colorPrimary" />
+
+            <ImageButton
                 android:id="@+id/btnShare"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
@@ -200,6 +210,25 @@
                         app:tint="@android:color/white" />
 
                 </FrameLayout>
+
+                <Button
+                    android:id="@+id/btnTranslateImage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/btn_translate_image"
+                    android:textSize="14sp"
+                    android:textColor="@android:color/white"
+                    android:background="@drawable/bg_rounded_button"
+                    android:drawableStart="@drawable/ic_language"
+                    android:drawablePadding="6dp"
+                    android:contentDescription="@string/btn_translate_image" />
 
             </LinearLayout>
 
@@ -437,6 +466,7 @@
             android:focusable="true">
 
             <ImageView
+                android:id="@+id/ivLogout"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/ic_logout"
@@ -444,6 +474,7 @@
                 app:tint="@color/textDrawerLogout" />
 
             <TextView
+                android:id="@+id/tvLogout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

@@ -7,6 +7,12 @@
     <string name="example_2">写真のこの場所はどこ？</string>
     <string name="example_3">お土産屋さんを探して</string>
     <string name="input_hint">メッセージを入力...</string>
+    <string name="btn_translate_image">翻訳</string>
+    <string name="btn_user_guide">使い方</string>
+    <string name="drawer_login">ログイン</string>
+    <string name="user_guide_title">使い方</string>
+    <string name="user_guide_content">📖 ガイドボットの使い方\n\n• AIチャット: 韓国の宮殿・文化遺産・グルメについて質問できます。\n• 📍 地図: 周辺の場所を尋ねると、回答の下に「地図で見る」ボタンが表示されます。\n• 🌐 翻訳: 写真（メニュー・案内板・石碑）を添付して翻訳ボタンを押すと、設定した言語に翻訳します。\n• 🔊 読み上げ: 回答の下のスピーカーアイコンで再生、もう一度押す（停止アイコン）と停止します。\n• 🖼 画像: 写真を撮るかギャラリーから選んで質問できます。\n• 🎙 音声: マイクを押して声で質問できます。\n• ⚙ 設定: 言語・文字サイズ・テーマ・TTS音声を変更できます。\n• 🔗 共有: 上部バーから会話を共有できます。</string>
+    <string name="user_guide_close">OK</string>
     <string name="btn_hamburger">メニューを開く</string>
     <string name="btn_share">共有</string>
     <string name="share_title">会話を共有</string>

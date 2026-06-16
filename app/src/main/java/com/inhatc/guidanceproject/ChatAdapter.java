@@ -138,6 +138,8 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
 
         void updateTtsIcon(boolean playing) {
+            // 재생 중에는 정지 아이콘, 그 외엔 스피커(재생) 아이콘으로 전환
+            btnTts.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_volume_up);
             int color = playing
                     ? BaseActivity.themeColor(btnTts.getContext(), androidx.appcompat.R.attr.colorPrimary)
                     : ContextCompat.getColor(btnTts.getContext(), R.color.textSecondary);

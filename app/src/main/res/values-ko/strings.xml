@@ -8,6 +8,12 @@
     <string name="example_3">기념품 가게 찾아줘</string>
     <string name="input_hint">메시지를 입력하세요...</string>
     <string name="btn_image_upload">이미지 업로드</string>
+    <string name="btn_translate_image">번역</string>
+    <string name="btn_user_guide">사용 안내</string>
+    <string name="drawer_login">로그인</string>
+    <string name="user_guide_title">사용 안내</string>
+    <string name="user_guide_content">📖 길라잡이 사용법\n\n• AI 채팅: 한국의 궁궐·문화유산·맛집에 대해 물어보세요.\n• 📍 지도: 주변 장소를 물어보면 답변 아래에 \"지도에서 보기\" 버튼이 나타나요.\n• 🌐 번역: 사진(메뉴판·안내판·표지석)을 첨부하고 번역 버튼을 누르면 설정한 언어로 번역돼요.\n• 🔊 읽어주기: 답변 아래 스피커 아이콘을 누르면 음성 재생, 다시 누르면(정지 아이콘) 멈춰요.\n• 🖼 이미지: 사진을 찍거나 갤러리에서 골라 질문할 수 있어요.\n• 🎙 음성: 마이크를 눌러 말로 질문하세요.\n• ⚙ 설정: 언어·글자 크기·테마·TTS 음성을 바꿀 수 있어요.\n• 🔗 공유: 상단 바에서 대화를 공유하세요.</string>
+    <string name="user_guide_close">확인</string>
     <string name="btn_send">전송</string>
     <string name="btn_voice">음성 입력</string>
     <string name="btn_hamburger">메뉴 열기</string>

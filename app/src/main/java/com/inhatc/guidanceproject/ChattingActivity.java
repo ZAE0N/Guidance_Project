@@ -14,6 +14,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -51,8 +52,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -70,6 +74,39 @@ public class ChattingActivity extends BaseActivity {
     private static final ArrayList<ChatMessage> chatMessages = new ArrayList<>();
     private static final String TAG = "ChattingActivity";
     private static final String PLACES_API_KEY = "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg";
+
+    // '번역' 버튼용 프롬프트. 출력 언어는 req.language(설정 언어)가 결정하므로 여기선 지시만 한다.
+    // 메뉴판·안내판뿐 아니라 구조물/문화유산 사진에도 쓸 수 있게 설명·감상까지 요청한다.
+    private static final String TRANSLATE_PROMPT =
+            "이 사진 속의 글자(메뉴판·안내판·표지석·설명문 등)를 모두 찾아 번역해 주세요. "
+            + "글자가 있으면 '원문 → 번역' 형식으로 정리하고, "
+            + "사진이 건축물·문화유산이면 그것이 무엇인지 설명과 간단한 감상도 덧붙여 주세요. "
+            + "글자가 없으면 사진 속 대상을 설명해 주세요.";
+
+    // ─── 맛집 제외 필터 ──────────────────────────────────────────────────────────
+    // "X 제외/빼고/말고/없는..." 형태로 특정 음식을 빼달라고 할 때 사용.
+    // 제외 의도를 나타내는 표현(마커)이 메시지에 있고, 아래 사전의 음식 키워드가
+    // 함께 등장하면 해당 음식과 연관된 상호명/카테고리를 후보 목록에서 제거한다.
+    private static final String[] EXCLUDE_MARKERS = {
+            "제외", "빼고", "빼줘", "빼주", "말고", "없는", "없이",
+            "안 들어간", "안들어간", "들어가지 않은", "않은", "제외하고", "without", "no "
+    };
+    // 음식 카테고리 → 상호명/Places types 에서 걸러낼 부분 문자열들(소문자 비교)
+    private static final Map<String, String[]> EXCLUDE_DICT = new HashMap<>();
+    static {
+        EXCLUDE_DICT.put("돼지", new String[]{
+                "돼지", "삼겹", "삼겹살", "돈까스", "돈가스", "보쌈", "족발",
+                "제육", "순대", "돼지국밥", "pork"});
+        EXCLUDE_DICT.put("소고기", new String[]{
+                "소고기", "한우", "갈비", "불고기", "스테이크", "곱창", "막창", "beef", "steak"});
+        EXCLUDE_DICT.put("닭", new String[]{
+                "닭", "치킨", "삼계", "닭갈비", "찜닭", "chicken"});
+        EXCLUDE_DICT.put("해산물", new String[]{
+                "해산물", "회", "초밥", "스시", "사시미", "조개", "굴", "새우",
+                "생선", "수산", "횟집", "seafood", "sushi"});
+        EXCLUDE_DICT.put("매운", new String[]{
+                "매운", "마라", "불닭", "엽기", "spicy"});
+    }
 
     private static GooglePlacesApi placesApi;
 
@@ -102,6 +139,7 @@ public class ChattingActivity extends BaseActivity {
     private ImageButton  btnShare;
     private LinearLayout imagePreviewBar;
     private ImageView    ivImagePreview;
+    private Button       btnTranslateImage;
 
     private ChatAdapter    chatAdapter;
     private SessionAdapter sessionAdapter;
@@ -199,6 +237,7 @@ public class ChattingActivity extends BaseActivity {
         setupHamburgerButton();
         setupDrawer();
         setupShareButton();
+        setupUserGuideButton();
         setupChatRecyclerView();
         setupSendButton();
         setupImageUploadButton();
@@ -244,6 +283,13 @@ public class ChattingActivity extends BaseActivity {
         imagePreviewBar   = findViewById(R.id.imagePreviewBar);
         ivImagePreview    = findViewById(R.id.ivImagePreview);
         findViewById(R.id.btnClearImage).setOnClickListener(v -> clearImagePreview());
+        btnTranslateImage = findViewById(R.id.btnTranslateImage);
+        btnTranslateImage.setOnClickListener(v -> {
+            if (pendingImageUri == null) return;
+            Uri uri = pendingImageUri;
+            clearImagePreview();
+            sendImageMessage(uri, TRANSLATE_PROMPT);
+        });
     }
 
     // ─── 햄버거 버튼 ────────────────────────────────────────────────────────────
@@ -276,6 +322,16 @@ public class ChattingActivity extends BaseActivity {
             shareIntent.putExtra(Intent.EXTRA_TEXT, sb.toString().trim());
             startActivity(Intent.createChooser(shareIntent, getString(R.string.share_title)));
         });
+    }
+
+    // ─── 사용자 가이드 버튼 ───────────────────────────────────────────────────────
+    private void setupUserGuideButton() {
+        findViewById(R.id.btnUserGuide).setOnClickListener(v ->
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.user_guide_title)
+                        .setMessage(R.string.user_guide_content)
+                        .setPositiveButton(R.string.user_guide_close, null)
+                        .show());
     }
 
     // ─── 드로어 설정 ────────────────────────────────────────────────────────────
@@ -315,6 +371,11 @@ public class ChattingActivity extends BaseActivity {
             drawerLayout.closeDrawer(GravityCompat.START);
             startActivity(new Intent(this, SettingsActivity.class));
         });
+
+        // 게스트(userId == null)는 로그아웃할 계정이 없으므로 "로그인"으로 표시
+        if (userId == null) {
+            ((android.widget.TextView) findViewById(R.id.tvLogout)).setText(R.string.drawer_login);
+        }
 
         findViewById(R.id.btnLogout).setOnClickListener(v -> {
             chatMessages.clear();
@@ -372,9 +433,7 @@ public class ChattingActivity extends BaseActivity {
                         chatMessages.add(new ChatMessage(item.userMessage, ChatMessage.TYPE_USER));
                     }
                     String gptJson = extractJson(item.botResponse);
-                    String display = gptJson != null
-                            ? item.botResponse.replace(gptJson, "").trim()
-                            : item.botResponse;
+                    String display = cleanDisplay(item.botResponse, gptJson);
                     ChatMessage aiMsg = new ChatMessage(display, ChatMessage.TYPE_AI);
                     if (gptJson != null) aiMsg.setGptJson(gptJson);
                     chatMessages.add(aiMsg);
@@ -695,6 +754,13 @@ public class ChattingActivity extends BaseActivity {
             return;
         }
 
+        // 사용자가 "X 제외/빼고..."로 요청한 음식과 연관된 상호명/카테고리 후보
+        final List<String> excludeSubstrings = resolveExclusions(lower);
+        // 위치 기반 질의이므로 지도 type 결정 (지도 '무조건' 표시용 폴백에 사용)
+        final String mapType = placeType.equals("restaurant") ? "restaurant"
+                : placeType.equals("museum") ? "museum" : "heritage";
+        final int mapLimit = mapType.equals("heritage") ? 5 : 3;
+
         String location = currentLat + "," + currentLng;
         getPlacesApi().getNearbyPlaces(location, 50000, placeType, keyword, PLACES_API_KEY, "ko")
                 .enqueue(new Callback<PlaceResponse>() {
@@ -704,6 +770,7 @@ public class ChattingActivity extends BaseActivity {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null) {
                             for (PlaceResponse.Result r : response.body().results) {
                                 if (r == null || r.name == null || r.geometry == null) continue;
+                                if (isExcluded(r, excludeSubstrings)) continue;  // 제외 필터
                                 java.util.Map<String, Object> m = new java.util.HashMap<>();
                                 m.put("name", r.name);
                                 m.put("rating", r.rating);
@@ -715,7 +782,9 @@ public class ChattingActivity extends BaseActivity {
                         }
                         AskRequest req = new AskRequest(userId, message, history, currentSessionId, currentLat, currentLng, aiStyle);
                         req.restaurants = restaurants;
-                        callBackendAsk(req, loadingIndex);
+                        // GPT가 JSON을 누락해도 지도 버튼이 뜨도록, 선조회 장소로 폴백 JSON 생성
+                        String fallbackJson = buildFallbackPlacesJson(restaurants, mapType, mapLimit);
+                        callBackendAsk(req, loadingIndex, fallbackJson);
                     }
 
                     @Override
@@ -724,6 +793,42 @@ public class ChattingActivity extends BaseActivity {
                         callBackendAsk(new AskRequest(userId, message, history, currentSessionId, currentLat, currentLng, aiStyle), loadingIndex);
                     }
                 });
+    }
+
+    // 메시지에 제외 의도(마커)와 음식 키워드가 함께 있으면, 걸러낼 부분 문자열 목록을 만든다.
+    private List<String> resolveExclusions(String lowerMsg) {
+        List<String> result = new ArrayList<>();
+        boolean hasMarker = false;
+        for (String marker : EXCLUDE_MARKERS) {
+            if (lowerMsg.contains(marker)) { hasMarker = true; break; }
+        }
+        if (!hasMarker) return result;  // 제외 의도가 없으면 필터링 안 함
+
+        for (Map.Entry<String, String[]> e : EXCLUDE_DICT.entrySet()) {
+            boolean mentioned = lowerMsg.contains(e.getKey());
+            if (!mentioned) {
+                for (String syn : e.getValue()) {
+                    if (lowerMsg.contains(syn)) { mentioned = true; break; }
+                }
+            }
+            if (mentioned) result.addAll(Arrays.asList(e.getValue()));
+        }
+        return result;
+    }
+
+    // 상호명 또는 Places 카테고리(types)에 제외 문자열이 포함되면 true.
+    private boolean isExcluded(PlaceResponse.Result r, List<String> excludeSubstrings) {
+        if (excludeSubstrings.isEmpty()) return false;
+        StringBuilder hay = new StringBuilder();
+        if (r.name != null) hay.append(r.name);
+        if (r.types != null) {
+            for (String t : r.types) hay.append(' ').append(t);
+        }
+        String lowerHay = hay.toString().toLowerCase();
+        for (String s : excludeSubstrings) {
+            if (lowerHay.contains(s)) return true;
+        }
+        return false;
     }
 
     // 앱 설정 언어 → 백엔드(챗봇)에 전달할 언어 코드 변환
@@ -739,6 +844,11 @@ public class ChattingActivity extends BaseActivity {
     }
 
     private void callBackendAsk(AskRequest request, int loadingIndex) {
+        callBackendAsk(request, loadingIndex, null);
+    }
+
+    // fallbackPlacesJson != null 이면, GPT가 JSON을 누락했을 때 이 값으로 지도 버튼을 강제 표시한다.
+    private void callBackendAsk(AskRequest request, int loadingIndex, String fallbackPlacesJson) {
         request.language = getChatLanguage();
         ApiClient.getApi().ask(request).enqueue(new Callback<AskResponse>() {
             @Override
@@ -751,7 +861,9 @@ public class ChattingActivity extends BaseActivity {
                         : "Sorry, I couldn't get a response. Please try again.";
 
                 String gptJson = extractJson(rawAnswer);
-                String display = gptJson != null ? rawAnswer.replace(gptJson, "").trim() : rawAnswer;
+                String display = cleanDisplay(rawAnswer, gptJson);
+                // GPT가 JSON을 안 줬지만 위치 기반 선조회 결과가 있으면 지도를 무조건 표시
+                if (gptJson == null && fallbackPlacesJson != null) gptJson = fallbackPlacesJson;
 
                 ChatMessage aiMsg = new ChatMessage(display, ChatMessage.TYPE_AI);
                 if (gptJson != null) aiMsg.setGptJson(gptJson);
@@ -851,8 +963,14 @@ public class ChattingActivity extends BaseActivity {
     }
 
     private void sendImageMessage(Uri imageUri) {
+        sendImageMessage(imageUri, null);
+    }
+
+    // promptOverride != null 이면(예: '번역' 버튼) 사용자가 입력한 텍스트 대신 해당 지시문을 GPT에 보낸다.
+    private void sendImageMessage(Uri imageUri, String promptOverride) {
         String userText  = etChatInput.getText().toString().trim();
-        String apiPrompt = userText.isEmpty() ? "이 이미지에 대해 설명해주세요." : userText;
+        String apiPrompt = promptOverride != null ? promptOverride
+                : (userText.isEmpty() ? "이 이미지에 대해 설명해주세요." : userText);
         etChatInput.setText("");
 
         chatMessages.add(new ChatMessage(userText, ChatMessage.TYPE_USER, imageUri.toString()));
@@ -885,7 +1003,7 @@ public class ChattingActivity extends BaseActivity {
                                 ? response.body().answer
                                 : "이미지를 분석할 수 없습니다. 다시 시도해주세요.";
                         String gptJson = extractJson(rawAnswer);
-                        String display = gptJson != null ? rawAnswer.replace(gptJson, "").trim() : rawAnswer;
+                        String display = cleanDisplay(rawAnswer, gptJson);
                         ChatMessage aiMsg = new ChatMessage(display, ChatMessage.TYPE_AI);
                         if (gptJson != null) aiMsg.setGptJson(gptJson);
                         chatMessages.add(aiMsg);
@@ -1009,6 +1127,42 @@ public class ChattingActivity extends BaseActivity {
     }
 
     // ─── GPT 응답에서 장소 JSON 추출 ────────────────────────────────────────────
+    // 선조회한 장소 목록으로 지도용 폴백 JSON 생성 ({"places":[{name,type,lat,lng}]})
+    private String buildFallbackPlacesJson(List<Object> restaurants, String type, int limit) {
+        if (restaurants == null || restaurants.isEmpty()) return null;
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            for (Object o : restaurants) {
+                if (!(o instanceof java.util.Map)) continue;
+                java.util.Map<?, ?> m = (java.util.Map<?, ?>) o;
+                Object name = m.get("name"), lat = m.get("lat"), lng = m.get("lng");
+                if (name == null || !(lat instanceof Number) || !(lng instanceof Number)) continue;
+                org.json.JSONObject p = new org.json.JSONObject();
+                p.put("name", name.toString());
+                p.put("type", type);
+                p.put("lat", ((Number) lat).doubleValue());
+                p.put("lng", ((Number) lng).doubleValue());
+                arr.put(p);
+                if (arr.length() >= limit) break;
+            }
+            if (arr.length() == 0) return null;
+            return new org.json.JSONObject().put("places", arr).toString();
+        } catch (Exception e) {
+            Log.e(TAG, "폴백 JSON 생성 실패: " + e.getMessage());
+            return null;
+        }
+    }
+
+    // 화면 표시용 텍스트에서 JSON 본문과 코드펜스(```json ... ```) 잔여물을 제거
+    private String cleanDisplay(String rawAnswer, String gptJson) {
+        if (rawAnswer == null) return "";
+        String display = rawAnswer;
+        if (gptJson != null) display = display.replace(gptJson, "");
+        display = display.replaceAll("(?s)```\\s*json.*?```", "");  // 남은 펜스 블록 제거
+        display = display.replace("```json", "").replace("```", "");
+        return display.trim();
+    }
+
     private String extractJson(String text) {
         if (text == null) return null;
         try {

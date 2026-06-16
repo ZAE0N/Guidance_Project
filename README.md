@@ -42,11 +42,14 @@
 | 이메일 인증 | 6자리 인증번호 메일 발송(Gmail SMTP), 5분 만료 / 1분 재전송 제한 |
 | AI 채팅 | GPT-4o-mini 기반 문화유산·맛집 안내, 세션별 대화 히스토리 관리 |
 | 이미지 분석 | 카메라/갤러리 이미지 → GPT Vision으로 분석 |
-| 지도 표시 | AI 추천 장소를 Naver Map에 마커로 표시 (Google Places 연동) |
-| TTS | OpenAI tts-1로 AI 답변 음성 재생 (음성 9종 / 속도 3단계 선택) |
+| 사진 번역 | '번역' 버튼으로 메뉴판·안내판·표지석·문화유산 사진을 **설정 언어**로 번역(+구조물 설명·감상) |
+| 지도 표시 | AI 추천 장소를 Naver Map에 마커로 표시 (Google Places 연동). 위치 기반 질의 시 **지도 버튼 무조건 표시**(GPT JSON 누락 시 선조회 장소로 폴백) |
+| 맛집 제외 필터 | "돼지고기 제외" 등 요청 시 상호명·카테고리 기반으로 후보에서 제외(돼지·소고기·닭·해산물·매운) |
+| TTS | OpenAI tts-1로 AI 답변 음성 재생 (음성 9종 / 속도 3단계 선택). **재생/정지 아이콘 토글** |
 | 음성 입력 | Android 음성 인식(SpeechRecognizer)으로 채팅 입력 |
 | 대화 히스토리 | 세션 저장·불러오기·이름변경·삭제 (이미지 포함) |
 | 다국어 | 5개 언어(한·영·중·일·러) — **UI 번역 + 챗봇 응답 언어**가 설정 언어를 따름 |
+| 사용자 가이드 | 상단 도움말 버튼(공유 옆)으로 기능 안내 다이얼로그 표시(5개 언어) |
 | 설정 | 글자 크기, 언어, AI 답변 스타일, TTS 음성·속도, 테마(라이트/다크) |
 
 ---
@@ -107,6 +110,8 @@ C:\LLM_Project\Guidance_Project           ← FastAPI 백엔드 (Python 3.12, �
       → GPT가 실제 장소명·좌표로 JSON 생성
       → {"places":[{"name":"경복궁","type":"heritage","lat":37.xx,"lng":126.xx}]}
   → ChattingActivity.extractJson() → 지도 버튼 표시
+      ※ GPT가 JSON을 누락해도 선조회 장소로 폴백 JSON 생성 → 위치 기반 질의 시 지도 버튼 무조건 표시
+      ※ 답변 표시 텍스트는 JSON 본문·코드펜스(```json```) 제거(cleanDisplay)
   → 지도 버튼 클릭 → MapLogicActivity
       → 장소명으로 Google Places 재검색 → Naver Map 마커 표시
 ```
@@ -380,3 +385,10 @@ sudo journalctl -u guidance -f      # 실시간 로그
 * **2026-05-22:** 앱 로고 수정, 채팅 CRUD, 모든 컴포넌트 위치 조정 및 반응형 UI 구현
 * **2026-06-16:** README 문서화 정비, 챗봇 응답 언어 ↔ 앱 설정 언어 연동(앱·백엔드 수정 후 EC2 배포·검증), 백엔드 GitHub 사본 병합
 * **(미커밋)** 패키지명 `guidance_project` → `guidanceproject` 전면 리네임, UI 전면 개편(신규 로고·아이콘·말풍선·레이아웃), 다국어 4종(`values-ko/ja/zh/ru`)·반응형(`sw360dp/sw480dp`)·다크테마(`values-night`) 리소스 추가 — 작업 트리에만 존재(마지막 커밋 2026-05-13 이후)
+* **(미커밋, 2026-06-16)** 기능 보강 6종:
+  ① 위치 기반 질의 시 지도 버튼 무조건 표시(폴백 JSON, `buildFallbackPlacesJson`/`callBackendAsk` 오버로드)
+  ② 사진 '번역' 버튼 추가(메뉴·안내판·문화유산, 설정 언어로 번역 — `sendImageMessage` 프롬프트 오버로드, `ic_language`)
+  ③ 맛집 제외 필터(상호명·카테고리 기반, `resolveExclusions`/`isExcluded`)
+  ④ 답변 JSON·코드펜스 제거 개선(`cleanDisplay`)
+  ⑤ 게스트 로그인 시 드로어 라벨 '로그아웃'→'로그인'
+  ⑥ TTS 재생/정지 아이콘 토글(`ic_stop`), 사용자 가이드 버튼(`ic_help`, 5개 언어 안내) — 신규 문자열 전부 한·영·일·중·러 반영

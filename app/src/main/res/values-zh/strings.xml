@@ -7,6 +7,12 @@
     <string name="example_2">照片里的地方是哪里？</string>
     <string name="example_3">找纪念品店</string>
     <string name="input_hint">输入消息...</string>
+    <string name="btn_translate_image">翻译</string>
+    <string name="btn_user_guide">使用指南</string>
+    <string name="drawer_login">登录</string>
+    <string name="user_guide_title">使用指南</string>
+    <string name="user_guide_content">📖 向导使用方法\n\n• AI 聊天：可询问韩国的宫殿、文化遗产和美食。\n• 📍 地图：询问附近的地点时，回答下方会出现\"在地图上查看\"按钮。\n• 🌐 翻译：附上照片（菜单、指示牌、石碑）并点击翻译按钮，即可翻译成所设语言。\n• 🔊 朗读：点击回答下方的喇叭图标播放语音，再次点击（停止图标）即可停止。\n• 🖼 图片：可拍照或从相册选择图片进行提问。\n• 🎙 语音：点击麦克风用语音提问。\n• ⚙ 设置：可更改语言、字号、主题和 TTS 语音。\n• 🔗 分享：可从顶部栏分享对话。</string>
+    <string name="user_guide_close">知道了</string>
     <string name="btn_hamburger">打开菜单</string>
     <string name="btn_share">分享</string>
     <string name="share_title">分享对话</string>

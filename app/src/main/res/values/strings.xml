@@ -13,6 +13,12 @@
     <!--  Input / Buttons  -->
     <string name="input_hint">Type a message...</string>
     <string name="btn_image_upload">Image Upload</string>
+    <string name="btn_translate_image">Translate</string>
+    <string name="btn_user_guide">User Guide</string>
+    <string name="drawer_login">Log In</string>
+    <string name="user_guide_title">User Guide</string>
+    <string name="user_guide_content">📖 How to use Guidance\n\n• AI Chat: Ask about Korean palaces, heritage sites, and restaurants.\n• 📍 Map: When you ask for nearby places, a \"View on map\" button appears under the answer.\n• 🌐 Translate: Attach a photo (menu, sign, monument) and tap the Translate button to get it in your language.\n• 🔊 Read aloud: Tap the speaker icon under an answer to listen; tap again (stop icon) to stop.\n• 🖼 Image: Take a photo or pick one from the gallery to ask about it.\n• 🎙 Voice: Tap the mic to speak your question.\n• ⚙ Settings: Change language, font size, theme, and TTS voice.\n• 🔗 Share: Share the conversation from the top bar.</string>
+    <string name="user_guide_close">Got it</string>
     <string name="btn_send">Send</string>
     <string name="btn_voice">Voice Input</string>
     <string name="btn_hamburger">Open Menu</string>
