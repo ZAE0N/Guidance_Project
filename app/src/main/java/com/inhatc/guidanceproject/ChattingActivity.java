@@ -763,7 +763,8 @@ public class ChattingActivity extends BaseActivity {
         // 위치 기반 질의이므로 지도 type 결정 (지도 '무조건' 표시용 폴백에 사용)
         final String mapType = placeType.equals("restaurant") ? "restaurant"
                 : placeType.equals("museum") ? "museum" : "heritage";
-        final int mapLimit = mapType.equals("heritage") ? 5 : 3;
+        final int mapLimit = 5;
+        final String lowerMsg = lower;
 
         String location = currentLat + "," + currentLng;
         getPlacesApi().getNearbyPlaces(location, 50000, placeType, keyword, PLACES_API_KEY, "ko")
@@ -786,8 +787,12 @@ public class ChattingActivity extends BaseActivity {
                         }
                         AskRequest req = new AskRequest(userId, message, history, currentSessionId, currentLat, currentLng, aiStyle);
                         req.restaurants = restaurants;
+                        // 사용자가 특정 장소를 콕 집어 물으면(예: "경복궁 위치 알려줘") 그 장소만 지도에 표시
+                        List<Object> mentioned = filterMentionedPlaces(lowerMsg, restaurants);
+                        List<Object> mapPlaces = mentioned.isEmpty() ? restaurants : mentioned;
+                        int limit = mentioned.isEmpty() ? mapLimit : mentioned.size();
                         // GPT가 JSON을 누락해도 지도 버튼이 뜨도록, 선조회 장소로 폴백 JSON 생성
-                        String fallbackJson = buildFallbackPlacesJson(restaurants, mapType, mapLimit);
+                        String fallbackJson = buildFallbackPlacesJson(mapPlaces, mapType, limit);
                         callBackendAsk(req, loadingIndex, fallbackJson);
                     }
 
@@ -818,6 +823,21 @@ public class ChattingActivity extends BaseActivity {
             if (mentioned) result.addAll(Arrays.asList(e.getValue()));
         }
         return result;
+    }
+
+    // 사용자가 메시지에서 직접 지목한 장소만 골라낸다(예: "경복궁 위치 알려줘" → 경복궁).
+    // 지목한 장소가 없으면 빈 목록을 반환한다.
+    private List<Object> filterMentionedPlaces(String lowerMsg, List<Object> places) {
+        List<Object> matched = new ArrayList<>();
+        if (lowerMsg == null || places == null) return matched;
+        for (Object o : places) {
+            if (!(o instanceof Map)) continue;
+            Object name = ((Map<?, ?>) o).get("name");
+            if (name == null) continue;
+            String n = name.toString().toLowerCase().trim();
+            if (n.length() >= 2 && lowerMsg.contains(n)) matched.add(o);
+        }
+        return matched;
     }
 
     // 상호명 또는 Places 카테고리(types)에 제외 문자열이 포함되면 true.
