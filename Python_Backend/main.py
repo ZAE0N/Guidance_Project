@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 import hashlib, uuid
-from clients import openai_client, supabase, verify_google_token, search_similar_chunks
+from clients import openai_client, supabase, verify_google_token, search_similar_chunks, summarize_history
 
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
@@ -296,6 +296,68 @@ def google_login(body: GoogleLoginRequest):
     return GoogleLoginResponse(status="success", user_id=user_id, email=email, name=name)
 
 
+# ---------- 대화 히스토리 압축(토큰 절약) ----------
+HISTORY_THRESHOLD = 20   # 한 세션의 턴(=사용자 프롬프트)이 20개를 넘으면 압축 시작
+RECENT_KEEP       = 10   # 압축 시 최근 10턴은 원문 그대로 유지
+
+
+def build_managed_history(session_id: str) -> List[dict]:
+    """로그인 사용자용 history 구성.
+
+    chat_logs(세션 전체) + session_summaries(누적 요약)을 합쳐 GPT 입력 메시지를 만든다.
+    턴이 HISTORY_THRESHOLD를 넘으면 오래된 턴을 한 번 요약해 DB에 저장(재사용)하고,
+    최근 RECENT_KEEP턴만 원문으로 보낸다. 이미 요약된 부분(covered_count)은 다시 요약하지 않는다.
+    """
+    if not session_id:
+        return []
+
+    rows = supabase.table("chat_logs") \
+        .select("user_message, bot_response, created_at") \
+        .eq("session_id", session_id) \
+        .order("created_at") \
+        .execute().data or []
+    turns = [
+        {"user": r.get("user_message") or "", "bot": r.get("bot_response") or ""}
+        for r in rows
+    ]
+    total = len(turns)
+
+    srow = supabase.table("session_summaries") \
+        .select("summary, covered_count") \
+        .eq("session_id", session_id) \
+        .limit(1).execute().data
+    prior_summary = srow[0]["summary"] if srow else ""
+    covered = srow[0]["covered_count"] if srow else 0
+    if covered > total:          # 행 삭제 등으로 어긋난 경우 복구
+        covered = 0
+        prior_summary = ""
+
+    # 아직 요약되지 않은 턴이 임계값을 넘으면 → 최근 RECENT_KEEP턴만 남기고 요약
+    if total - covered > HISTORY_THRESHOLD:
+        fold_upto = total - RECENT_KEEP
+        new_part = turns[covered:fold_upto]
+        prior_summary = summarize_history(prior_summary, new_part)
+        covered = fold_upto
+        supabase.table("session_summaries").upsert({
+            "session_id": session_id,
+            "summary": prior_summary,
+            "covered_count": covered,
+        }).execute()
+
+    messages: List[dict] = []
+    if prior_summary:
+        messages.append({
+            "role": "system",
+            "content": f"[이전 대화 요약 — 이미 추천·안내한 내용이니 중복하지 마세요]\n{prior_summary}",
+        })
+    for t in turns[covered:]:
+        if t["user"]:
+            messages.append({"role": "user", "content": t["user"]})
+        if t["bot"]:
+            messages.append({"role": "assistant", "content": t["bot"]})
+    return messages
+
+
 @app.post("/ask", response_model=ChatResponse)
 def ask_openai(body: ChatRequest):
     # 1) RAG: 질문과 관련된 지식 청크 검색
@@ -429,8 +491,12 @@ def ask_openai(body: ChatRequest):
     try:
         # 3) GPT 호출 (시스템 프롬프트 + 이전 대화 + 현재 질문)
         messages = [{"role": "system", "content": base_prompt}]
-        for h in (body.history or []):
-            messages.append({"role": h.role, "content": h.content})
+        # 로그인 사용자: DB 기반 누적 요약 history(토큰 절약). 게스트: 앱이 보낸 history.
+        if body.user_id and body.session_id:
+            messages.extend(build_managed_history(body.session_id))
+        else:
+            for h in (body.history or []):
+                messages.append({"role": h.role, "content": h.content})
 
         if body.image_base64:
             user_content = [

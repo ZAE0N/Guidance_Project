@@ -48,6 +48,7 @@
 | TTS | OpenAI tts-1로 AI 답변 음성 재생 (음성 9종 / 속도 3단계 선택). **재생/정지 아이콘 토글** |
 | 음성 입력 | Android 음성 인식(SpeechRecognizer)으로 채팅 입력 |
 | 대화 히스토리 | 세션 저장·불러오기·이름변경·삭제 (이미지 포함) |
+| 히스토리 압축 | (로그인) 세션이 **20턴 초과** 시 오래된 대화를 GPT로 누적 요약해 재사용 → **OpenAI 입력 토큰 절약**. 원본 대화는 `chat_logs`에 그대로 보존(열람 영향 없음) |
 | 다국어 | 5개 언어(한·영·중·일·러) — **UI 번역 + 챗봇 응답 언어**가 설정 언어를 따름 |
 | 사용자 가이드 | 상단 도움말 버튼(공유 옆)으로 기능 안내 다이얼로그 표시(5개 언어) |
 | 설정 | 글자 크기, 언어, AI 답변 스타일, TTS 음성·속도, 테마(라이트/다크) |
@@ -295,6 +296,16 @@ PDF → 페이지별 텍스트 추출(pypdf)
 
 > 유사도 검색은 Supabase RPC `match_chunks(query_embedding, match_count)` 함수로 수행 (코사인 유사도).
 
+### 5. `session_summaries` — 대화 히스토리 누적 요약 (토큰 절약용)
+| 컬럼 | 설명 |
+|------|------|
+| `session_id` | PK, `chat_logs.session_id` 와 동일 |
+| `summary` | 오래된 대화의 누적 요약문 (GPT 생성) |
+| `covered_count` | 이미 요약에 반영된 오래된 턴 수 (재요약 방지) |
+| `updated_at` | 갱신 시각 |
+
+> `/ask`에서 로그인 세션의 턴이 20개를 넘으면 오래된 대화를 GPT로 1회 요약해 여기에 저장·재사용한다. `chat_logs` 원본은 그대로 보존되며, 이 테이블은 GPT에 보내는 맥락을 줄여 입력 토큰을 절약하는 용도다. (생성 SQL: 백엔드 `Data/session_summaries.sql`)
+
 ---
 
 ## 🏗️ 시스템 아키텍처
@@ -392,3 +403,7 @@ sudo journalctl -u guidance -f      # 실시간 로그
   ④ 답변 JSON·코드펜스 제거 개선(`cleanDisplay`)
   ⑤ 게스트 로그인 시 드로어 라벨 '로그아웃'→'로그인'
   ⑥ TTS 재생/정지 아이콘 토글(`ic_stop`), 사용자 가이드 버튼(`ic_help`, 5개 언어 안내) — 신규 문자열 전부 한·영·일·중·러 반영
+* **(미커밋, 2026-06-16)** 대화 히스토리 압축으로 OpenAI 토큰 절약:
+  - 백엔드: 로그인 세션 20턴 초과 시 오래된 대화를 GPT로 누적 요약(`clients.summarize_history`)해 `session_summaries`에 저장·재사용, `/ask`가 DB 기반 히스토리 재구성(`main.build_managed_history`). 새 테이블 `session_summaries` 추가 → **EC2 배포·검증 완료**
+  - 앱: 로그인 사용자는 백엔드가 DB로 히스토리를 재구성하므로 `ChattingActivity`에서 `history` 전송을 생략(게스트만 전송) — 불필요한 네트워크 전송 제거
+  - 원본 대화(`chat_logs`)·이미지는 그대로 보존되어 히스토리 열람에는 영향 없음

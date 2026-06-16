@@ -711,14 +711,18 @@ public class ChattingActivity extends BaseActivity {
         rvMessages.scrollToPosition(loadingIndex);
 
         // 이전 대화 히스토리 조립 (현재 메시지·로딩 메시지 제외, 최대 20개)
+        // 로그인 사용자는 백엔드가 DB(chat_logs+누적요약)로 history를 재구성하므로 전송 생략(네트워크 절약).
+        // 게스트(userId == null)는 DB 기록이 없으므로 앱이 직접 최근 대화를 담아 보낸다.
         List<HistoryMessage> history = new ArrayList<>();
-        int historyEnd   = chatMessages.size() - 2;
-        int historyStart = Math.max(0, historyEnd - 20);
-        for (int i = historyStart; i < historyEnd; i++) {
-            ChatMessage cm = chatMessages.get(i);
-            if (cm.getText().equals("...")) continue;
-            String role = (cm.getType() == ChatMessage.TYPE_USER) ? "user" : "assistant";
-            history.add(new HistoryMessage(role, cm.getText()));
+        if (userId == null) {
+            int historyEnd   = chatMessages.size() - 2;
+            int historyStart = Math.max(0, historyEnd - 20);
+            for (int i = historyStart; i < historyEnd; i++) {
+                ChatMessage cm = chatMessages.get(i);
+                if (cm.getText().equals("...")) continue;
+                String role = (cm.getType() == ChatMessage.TYPE_USER) ? "user" : "assistant";
+                history.add(new HistoryMessage(role, cm.getText()));
+            }
         }
 
         String aiStyle = SettingsActivity.getAiStyleInstruction(prefs);
