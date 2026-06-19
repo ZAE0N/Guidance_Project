@@ -69,7 +69,7 @@ public class ChattingActivity extends BaseActivity {
 
     private static final ArrayList<ChatMessage> chatMessages = new ArrayList<>();
     private static final String TAG = "ChattingActivity";
-    private static final String PLACES_API_KEY = "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg";
+    private static final String PLACES_API_KEY = BuildConfig.GOOGLE_MAPS_API_KEY;
 
     private static GooglePlacesApi placesApi;
 

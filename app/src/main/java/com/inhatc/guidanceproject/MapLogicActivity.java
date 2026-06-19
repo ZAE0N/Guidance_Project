@@ -54,7 +54,7 @@ public class MapLogicActivity extends BaseActivity implements OnMapReadyCallback
 
     private static final double SEOUL_LAT      = 37.5665;
     private static final double SEOUL_LNG      = 126.9780;
-    private static final String GOOGLE_API_KEY = "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg";
+    private static final String GOOGLE_API_KEY = BuildConfig.GOOGLE_MAPS_API_KEY;
 
     // 한국 위경도 범위
     private static final double KOREA_LAT_MIN = 33.0, KOREA_LAT_MAX = 38.7;
