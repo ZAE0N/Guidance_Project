@@ -73,7 +73,7 @@ public class ChattingActivity extends BaseActivity {
 
     private static final ArrayList<ChatMessage> chatMessages = new ArrayList<>();
     private static final String TAG = "ChattingActivity";
-    private static final String PLACES_API_KEY = "AIzaSyC5X7b91x5Ol-6UTX8x02EQ5FigDGhydNg";
+    private static final String PLACES_API_KEY = BuildConfig.PLACES_API_KEY;
 
     // '번역' 버튼용 프롬프트. 출력 언어는 req.language(설정 언어)가 결정하므로 여기선 지시만 한다.
     // 메뉴판·안내판뿐 아니라 구조물/문화유산 사진에도 쓸 수 있게 설명·감상까지 요청한다.

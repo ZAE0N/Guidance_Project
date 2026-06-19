@@ -21,11 +21,12 @@ import javax.mail.internet.MimeMessage;
 public class EmailSender {
 
     // ─── Gmail 계정 설정 ────────────────────────────────────────────────────────
-    // 1) 아래 SENDER_EMAIL 에 인증 메일을 보낼 Gmail 주소를 입력하세요.
-    // 2) SENDER_PASSWORD 는 Gmail 일반 비밀번호가 아닌 '앱 비밀번호' 를 사용해야 합니다.
-    //    발급 방법: myaccount.google.com → 보안 → 2단계 인증 → 앱 비밀번호
-    private static final String SENDER_EMAIL    = "luckydicegood@gmail.com";
-    private static final String SENDER_PASSWORD = "vgpu mmls avwt virz";
+    // 값은 local.properties 에 보관되며 BuildConfig 로 주입된다 (소스에 노출 금지).
+    //   EMAIL_SENDER       : 인증 메일을 보낼 Gmail 주소
+    //   EMAIL_APP_PASSWORD : Gmail 일반 비밀번호가 아닌 '앱 비밀번호'
+    //                        발급: myaccount.google.com → 보안 → 2단계 인증 → 앱 비밀번호
+    private static final String SENDER_EMAIL    = BuildConfig.EMAIL_SENDER;
+    private static final String SENDER_PASSWORD = BuildConfig.EMAIL_APP_PASSWORD;
 
     public interface Callback {
         void onSuccess();

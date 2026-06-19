@@ -32,8 +32,7 @@ public class LoginActivity extends BaseActivity {
 
     private static final String TAG = "LoginActivity";
 
-    private static final String WEB_CLIENT_ID =
-            "303363217564-g9qpb7hfaovf4rihevjdgle8cttpkg88.apps.googleusercontent.com";
+    private static final String WEB_CLIENT_ID = BuildConfig.GOOGLE_CLIENT_ID;
 
     static final String PREFS_NAME = "guidance_prefs";
     static final String KEY_USER_ID = "user_id";

@@ -56,6 +56,13 @@ google-services.json
 *.log
 *.tmp
 *.swp
+# 서버 실행 로그 (requirements.txt 등 일반 txt는 제외하지 않으려 개별 지정)
+server_out.txt
+server_err.txt
+server_*.txt
+
+# 압축 파일 (리소스 zip 등 저장소에 불필요)
+*.zip
 
 # OS
 .DS_Store
