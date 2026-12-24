@@ -311,7 +311,15 @@ PDF → 페이지별 텍스트 추출(pypdf)
 
 ## 🏗️ 시스템 아키텍처
 
-![질문부터 지도·채팅 응답까지의 처리 흐름](docs/screenshots/architecture.png)
+<img src="docs/screenshots/architecture.png" width="720" alt="Android 앱, 서버, 외부 서비스 사이의 흐름을 나타낸 시스템 구조도">
+
+1. **질문** — 텍스트·음성·사진으로 입력
+2. **장소 조회** — 맛집·박물관·궁궐 등 위치 질문이면 앱이 Google Places에서 실제 장소와 좌표를 먼저 조회 (일반 질문은 생략)
+3. **자료 검색** — 질문과 비슷한 문화유산 자료 5개를 Supabase(pgvector)에서 검색 (RAG)
+4. **답변 생성** — 조회한 장소와 검색한 자료를 근거로 GPT-4o-mini가 답변 작성
+5. **답변 · 지도** — 채팅 답변과 음성(TTS) 제공, 추천 장소는 Naver 지도에 마커로 표시
+
+서버는 AWS EC2에서 nginx와 FastAPI로 실행
 
 ```
 [Android 앱]
