@@ -311,6 +311,8 @@ PDF → 페이지별 텍스트 추출(pypdf)
 
 ## 🏗️ 시스템 아키텍처
 
+![질문부터 지도·채팅 응답까지의 처리 흐름](docs/screenshots/architecture.png)
+
 ```
 [Android 앱]
   Retrofit/OkHttp ──HTTP──▶ [FastAPI 서버 (AWS EC2)]
